@@ -1,0 +1,21 @@
+{
+  "brand_name": "Studio North",
+  "handle": "@studionorth",
+  "website": "studionorth.dev",
+  "logo": "",
+  "dir": "ltr",
+  "lang": "en",
+  "theme": "cobalt-brief",
+  "voice_tone": "Sharp, practical, zero fluff",
+  "audience": "Product engineers and indie founders",
+  "preferred_visual_mode": "Inline SVG diagrams + clean editorial cards",
+  "custom_palette": {
+    "bg": "#0A2540",
+    "ink": "#F8FAFC",
+    "muted": "#CBD5E1",
+    "accent": "#38BDF8",
+    "card_bg": "#133657",
+    "card_ink": "#F8FAFC",
+    "border": "#3B82F6"
+  }
+}

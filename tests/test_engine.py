@@ -8,6 +8,7 @@ from scripts.render import (
     ICONS,
     RATIO_MAP,
     REPO_DIR,
+    apply_brand_profile,
     build_deck_html,
     contrast_ratio,
     format_bidi_text,
@@ -113,6 +114,41 @@ class CarouselEngineTests(unittest.TestCase):
         self.assertIn("math-icon-pill", html_doc)
         self.assertIn("is-seamless", html_doc)
         self.assertIn("slide-progress-fill", html_doc)
+        self.assertIn("print-pdf-btn", html_doc)
+        self.assertIn(".board-toolbar", html_doc)
+
+    def test_brand_profile_application_and_wcag_enforcement(self) -> None:
+        brand = json.loads((REPO_DIR / "presets" / "brand-profile.example.json").read_text(encoding="utf-8"))
+        base_spec = {
+            "title": "Branded Deck",
+            "slides": [
+                {"type": "hero_hook", "headline": "Hello"},
+                {"type": "cta_close", "headline": "Bye", "cta": "Go", "bg": "#111827", "ink": "#F9FAFB"},
+            ],
+        }
+        merged = apply_brand_profile(base_spec, brand, REPO_DIR)
+        self.assertEqual(merged["handle"], "@studionorth")
+        self.assertEqual(merged["website"], "studionorth.dev")
+        self.assertEqual(merged["theme"], "cobalt-brief")
+        # Slide 0 inherits brand custom_palette, Slide 1 keeps explicit bg/ink overrides
+        self.assertEqual(merged["slides"][0]["bg"], "#0A2540")
+        self.assertEqual(merged["slides"][1]["bg"], "#111827")
+        self.assertEqual(validate_spec(merged, self.themes), [])
+
+        bad_brand = {
+            "handle": "@bad",
+            "custom_palette": {"bg": "#FFFFFF", "ink": "#EEEEEE"},
+        }
+        bad_merged = apply_brand_profile({"title": "Bad", "slides": [{"type": "hero_hook", "headline": "Hi"}]}, bad_brand)
+        errs = validate_spec(bad_merged, self.themes)
+        self.assertTrue(any("contrast" in e for e in errs), f"Expected contrast error, got {errs}")
+
+    def test_web_chat_prompt_exists(self) -> None:
+        prompt_path = REPO_DIR / "prompts" / "WEB_CHAT_PROMPT.md"
+        self.assertTrue(prompt_path.exists())
+        text = prompt_path.read_text(encoding="utf-8")
+        self.assertIn("Export LinkedIn PDF", text)
+        self.assertIn("BRAND IDENTITY ONBOARDING", text)
 
     def test_all_archetypes_and_ratios_build_html(self) -> None:
         slides = [

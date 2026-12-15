@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import copy
 import html as html_lib
 import json
 import math
@@ -169,6 +170,72 @@ def load_themes(themes_path: Path = THEMES_PATH) -> dict[str, Any]:
     return json.loads(themes_path.read_text(encoding="utf-8"))
 
 
+def resolve_brand_asset(path_str: str, brand_base_dir: Path | None) -> str:
+    if not path_str or path_str.startswith(("data:", "http://", "https://")):
+        return path_str
+    p = Path(path_str)
+    if not p.is_absolute() and brand_base_dir is not None:
+        return str((brand_base_dir / p).resolve())
+    return path_str
+
+
+def apply_brand_profile(
+    spec: dict[str, Any],
+    brand: dict[str, Any],
+    brand_base_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Merge brand-profile.json defaults into a carousel spec without overriding explicit slide/spec choices."""
+    merged = copy.deepcopy(spec)
+    for key in ("handle", "website", "dir", "lang", "theme", "swipe_label", "end_label"):
+        if not merged.get(key) and brand.get(key):
+            merged[key] = brand[key]
+
+    for logo_key in ("logo", "logo_dark_ground", "logo_light_ground"):
+        if not merged.get(logo_key) and brand.get(logo_key):
+            merged[logo_key] = resolve_brand_asset(str(brand[logo_key]), brand_base_dir)
+
+    custom_pal = brand.get("custom_palette")
+    if isinstance(custom_pal, dict):
+        slides = merged.get("slides")
+        if isinstance(slides, list):
+            for sl in slides:
+                if not isinstance(sl, dict):
+                    continue
+                for c_key in ("bg", "ink", "muted", "accent", "card_bg", "card_ink", "border"):
+                    if not sl.get(c_key) and custom_pal.get(c_key):
+                        sl[c_key] = custom_pal[c_key]
+
+    return merged
+
+
+def init_brand_profile(out_path: Path) -> Path:
+    """Write a starter brand-profile.json file ready for customization."""
+    starter = {
+        "brand_name": "Your Brand Name",
+        "handle": "@yourhandle",
+        "website": "yourdomain.com",
+        "logo": "",
+        "dir": "ltr",
+        "lang": "en",
+        "theme": "obsidian-editorial",
+        "voice_tone": "Direct, practical, experience-backed",
+        "audience": "Creators, founders, and builders",
+        "preferred_visual_mode": "3D editorial illustrations + code-drawn SVG diagrams",
+        "custom_palette": {
+            "bg": "#0B0F17",
+            "ink": "#F8FAFC",
+            "muted": "#CBD5E1",
+            "accent": "#38BDF8",
+            "card_bg": "#161E2E",
+            "card_ink": "#F8FAFC",
+            "border": "#334155",
+        },
+    }
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(starter, ensure_ascii=False, indent=2), encoding="utf-8")
+    return out_path
+
+
 def resolve_slide_palette(slide: dict[str, Any], idx: int, theme: dict[str, Any]) -> dict[str, str]:
     cycle = theme["palette_cycle"]
     base = dict(cycle[idx % len(cycle)])
@@ -276,8 +343,12 @@ def render_slide_inner(
     website = html_lib.escape(spec.get("website", ""))
     swipe_label = spec.get("swipe_label", "اسحب ←" if is_rtl else "Swipe →")
 
-    logo_path = theme.get("logo_dark_ground") if is_dark_hex(pal["bg"]) else theme.get("logo_light_ground")
-    logo_uri = file_to_data_uri(spec.get("logo", logo_path or ""), base_dir)
+    logo_path = (
+        spec.get("logo_dark_ground") or theme.get("logo_dark_ground")
+        if is_dark_hex(pal["bg"])
+        else spec.get("logo_light_ground") or theme.get("logo_light_ground")
+    )
+    logo_uri = file_to_data_uri(spec.get("logo") or logo_path or "", base_dir)
     logo_html = f'<img class="footer-logo" src="{logo_uri}" alt="">' if logo_uri else ""
 
     headline = format_bidi_text(slide.get("headline", ""), is_rtl)
@@ -605,9 +676,30 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     color: #F8FAFC;
     font-family: var(--font-body);
   }}
-  .board-header {{ margin-bottom: 24px; }}
+  .board-header {{
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }}
   .board-header h1 {{ margin: 0 0 6px; font-family: var(--font-display); font-size: 24px; }}
   .board-header p {{ margin: 0; color: #94A3B8; font-size: 14px; }}
+  .board-toolbar {{ display: flex; gap: 12px; align-items: center; }}
+  .print-pdf-btn {{
+    appearance: none;
+    border: 2px solid #38BDF8;
+    background: #0F172A;
+    color: #F8FAFC;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }}
+  .print-pdf-btn:hover {{ background: #1E293B; }}
   .board {{ display: flex; flex-wrap: wrap; gap: 22px; }}
   .board-fig {{ margin: 0; }}
   .cell {{
@@ -1187,7 +1279,7 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
   @media print {{
     @page {{ size: {width}px {height}px; margin: 0; }}
     body {{ margin: 0; padding: 0; background: none; }}
-    .board-header, .cap {{ display: none !important; }}
+    .board-header, .board-toolbar, .cap {{ display: none !important; }}
     .board {{ display: block; gap: 0; }}
     .board-fig {{ margin: 0; page-break-after: always; break-after: page; }}
     .board-fig:last-child {{ page-break-after: auto; break-after: auto; }}
@@ -1203,8 +1295,13 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
 </head>
 <body>
   <div class="board-header">
-    <h1>{title}</h1>
-    <p>{total} slides · {width}×{height} · Theme: {html_lib.escape(theme_key)}</p>
+    <div>
+      <h1>{title}</h1>
+      <p>{total} slides · {width}×{height} · Theme: {html_lib.escape(theme_key)}</p>
+    </div>
+    <div class="board-toolbar">
+      <button type="button" class="print-pdf-btn" onclick="window.print()">Export LinkedIn PDF (Print)</button>
+    </div>
   </div>
   <div class="board">
     {"".join(slide_figs)}
@@ -1594,7 +1691,9 @@ def main() -> None:
     mode_group.add_argument("--spec", help="Path to carousel JSON specification")
     mode_group.add_argument("--html", help="Path to custom HTML file containing .slide elements")
     mode_group.add_argument("--list-themes", action="store_true", help="List bundled themes and WCAG contrast ratios")
+    mode_group.add_argument("--init-brand", help="Write a starter brand-profile.json file to this path")
 
+    parser.add_argument("--brand", default=None, help="Path to brand-profile.json to apply handle, logo, theme, and colors")
     parser.add_argument("--out-dir", help="Output directory for PNGs, PDF, contact sheet, and QA JSON")
     parser.add_argument("--pdf-name", default=None, help="Output LinkedIn PDF filename")
     parser.add_argument("--width", type=int, default=1080, help="Slide width for --html mode (default: 1080)")
@@ -1610,13 +1709,22 @@ def main() -> None:
         print_themes(themes)
         return
 
+    if args.init_brand:
+        created = init_brand_profile(Path(args.init_brand).resolve())
+        print(f"BRAND PROFILE CREATED -> {created}")
+        return
+
     if not args.spec and not args.html:
-        parser.error("Provide --spec, --html, or --list-themes.")
+        parser.error("Provide --spec, --html, --list-themes, or --init-brand.")
 
     spec_obj: dict[str, Any] | None = None
     if args.spec:
         spec_path = Path(args.spec).resolve()
         spec_obj = json.loads(spec_path.read_text(encoding="utf-8"))
+        if args.brand:
+            brand_path = Path(args.brand).resolve()
+            brand_obj = json.loads(brand_path.read_text(encoding="utf-8"))
+            spec_obj = apply_brand_profile(spec_obj, brand_obj, brand_path.parent)
         spec_errors = validate_spec(spec_obj, themes)
         if spec_errors:
             print("SPEC VALIDATION FAILED:", file=sys.stderr)

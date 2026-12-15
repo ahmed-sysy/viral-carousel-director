@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "viral-carousel-director"
-version = "1.0.0"
+version = "1.1.0"
 description = "AI Agent Skill & deterministic Playwright CLI for Instagram 4:5/1:1, LinkedIn native swipeable PDF, and X carousels with native RTL/LTR support and WCAG 2.2 AA QA."
 readme = "README.md"
 license = { text = "MIT" }
