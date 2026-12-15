@@ -23,51 +23,65 @@
       "type": "hero_hook",
       "name": "hook-7-mistakes",
       "kicker": "AI AGENT PLAYBOOK",
+      "icon": "cpu",
       "big_figure": "7",
       "headline": "Mistakes Killing Your AI Agent Workflows",
       "subhead": "Why monolithic prompts fail silently in production — and how deterministic gates fix them.",
-      "svg": "<svg viewBox='0 0 820 360' xmlns='http://www.w3.org/2000/svg'><rect x='18' y='40' width='220' height='120' rx='18' fill='#133657' stroke='#38BDF8' stroke-width='4'/><text x='128' y='92' text-anchor='middle' fill='#F8FAFC' font-family='Inter,sans-serif' font-size='26' font-weight='800'>SPEC JSON</text><text x='128' y='128' text-anchor='middle' fill='#CBD5E1' font-family='JetBrains Mono,monospace' font-size='20'>Plan &amp; Schema</text><path d='M244 100 L300 100' stroke='#38BDF8' stroke-width='5' stroke-linecap='round'/><polygon points='296,88 318,100 296,112' fill='#38BDF8'/><rect x='322' y='40' width='220' height='120' rx='18' fill='#133657' stroke='#38BDF8' stroke-width='4'/><text x='432' y='92' text-anchor='middle' fill='#F8FAFC' font-family='Inter,sans-serif' font-size='26' font-weight='800'>RENDERER</text><text x='432' y='128' text-anchor='middle' fill='#CBD5E1' font-family='JetBrains Mono,monospace' font-size='20'>Zero Drift</text><path d='M548 100 L604 100' stroke='#34D399' stroke-width='5' stroke-linecap='round'/><polygon points='600,88 622,100 600,112' fill='#34D399'/><rect x='626' y='40' width='176' height='120' rx='18' fill='#065F46' stroke='#34D399' stroke-width='4'/><text x='714' y='92' text-anchor='middle' fill='#FFFFFF' font-family='Inter,sans-serif' font-size='26' font-weight='800'>QA GATE</text><text x='714' y='128' text-anchor='middle' fill='#D1FAE5' font-family='JetBrains Mono,monospace' font-size='20'>PASS / FAIL</text><rect x='18' y='210' width='784' height='110' rx='18' fill='#0A192F' stroke='#3B82F6' stroke-width='3' stroke-dasharray='10 8'/><text x='410' y='260' text-anchor='middle' fill='#38BDF8' font-family='JetBrains Mono,monospace' font-size='24' font-weight='700'>DETERMINISTIC PIPELINE &gt; PROMPT HOPE</text><text x='410' y='296' text-anchor='middle' fill='#CBD5E1' font-family='Inter,sans-serif' font-size='20'>Strict verification catches layout, contrast, and state bugs before shipping</text></svg>"
+      "image": "assets/en-01-hero-3d.jpg",
+      "image_fit": "contain",
+      "image_frame": false
     },
     {
       "type": "myth_vs_reality",
       "name": "myth-longer-prompt",
+      "icon": "alert",
       "myth": "Just write a longer system prompt",
       "headline": "Prompts cannot enforce hard boundaries",
-      "body": "When planning, styling, and verification happen inside one free-form generation step, subtle defects compound quietly on every run."
+      "body": "When planning, styling, and verification happen inside one free-form loop, subtle defects compound quietly on every run.",
+      "image": "assets/en-02-myth-3d.jpg",
+      "image_mode": "split_right",
+      "image_fit": "cover"
     },
     {
       "type": "giant_stat",
       "name": "stat-reliability",
       "kicker": "SYSTEM BENCHMARK",
+      "icon": "chart",
       "stat": "4.2x",
       "stat_label": "Fewer broken outputs with strict QA exit codes",
       "headline": "Verify outputs with math, not vibes",
-      "body": "Compute contrast ratios, bounding boxes, and overflow inside the pipeline so defective artifacts fail immediately."
+      "body": "Compute contrast ratios, bounding boxes, and overflow inside the pipeline so defective artifacts fail immediately.",
+      "svg": "<svg viewBox='0 0 840 310' xmlns='http://www.w3.org/2000/svg'><rect x='16' y='16' width='808' height='278' rx='22' fill='#133657' stroke='#3B82F6' stroke-width='3'/><text x='54' y='74' fill='#E2E8F0' font-family='JetBrains Mono,monospace' font-size='22' font-weight='700'>PASS RATE COMPARISON (PRODUCTION RUNS)</text><line x1='54' y1='102' x2='786' y2='102' stroke='#3B82F6' stroke-opacity='0.35' stroke-width='2'/><text x='54' y='152' fill='#CBD5E1' font-family='Inter,sans-serif' font-size='24' font-weight='700'>Unverified Prompt Loop</text><rect x='54' y='170' width='220' height='28' rx='14' fill='#FB7185'/><text x='294' y='192' fill='#FCA5A5' font-family='JetBrains Mono,monospace' font-size='22' font-weight='700'>23% Reliable</text><text x='54' y='236' fill='#F8FAFC' font-family='Inter,sans-serif' font-size='24' font-weight='700'>Spec + Compiler + Strict QA</text><rect x='54' y='252' width='565' height='28' rx='14' fill='#34D399'/><text x='636' y='274' fill='#6EE7B7' font-family='JetBrains Mono,monospace' font-size='22' font-weight='700'>97% (4.2x)</text></svg>"
     },
     {
       "type": "worked_formula",
       "name": "formula-three-layers",
       "headline": "The 3-Layer Agent Pipeline",
       "rows": [
-        { "op": "01", "text": "Structured Storyboard Spec", "val": "JSON" },
-        { "op": "02", "text": "Deterministic Code Renderer", "val": "HTML→PNG" },
-        { "op": "03", "text": "Automated Strict QA Gate", "val": "Exit 0/1" }
+        { "icon": "code", "text": "Structured Storyboard Spec", "val": "JSON" },
+        { "icon": "layers", "text": "Deterministic Code Renderer", "val": "HTML→PNG" },
+        { "icon": "shield", "text": "Automated Strict QA Gate", "val": "Exit 0/1" }
       ],
       "result": "Repeatable studio output on every run",
-      "body": "Keep LLM creativity in Layer 1 and lock precision in Layers 2 & 3."
+      "svg": "<svg viewBox='0 0 820 180' xmlns='http://www.w3.org/2000/svg'><rect x='14' y='28' width='220' height='118' rx='18' fill='#133657' stroke='#38BDF8' stroke-width='3'/><text x='124' y='78' text-anchor='middle' fill='#F8FAFC' font-family='Inter,sans-serif' font-size='24' font-weight='800'>1. PLAN SPEC</text><text x='124' y='114' text-anchor='middle' fill='#CBD5E1' font-family='JetBrains Mono,monospace' font-size='18'>Typed JSON</text><path d='M242 87 L290 87' stroke='#38BDF8' stroke-width='5' stroke-linecap='round'/><polygon points='286,76 306,87 286,98' fill='#38BDF8'/><rect x='310' y='28' width='220' height='118' rx='18' fill='#133657' stroke='#38BDF8' stroke-width='3'/><text x='420' y='78' text-anchor='middle' fill='#F8FAFC' font-family='Inter,sans-serif' font-size='24' font-weight='800'>2. RENDER</text><text x='420' y='114' text-anchor='middle' fill='#CBD5E1' font-family='JetBrains Mono,monospace' font-size='18'>Zero Drift</text><path d='M538 87 L586 87' stroke='#34D399' stroke-width='5' stroke-linecap='round'/><polygon points='582,76 602,87 582,98' fill='#34D399'/><rect x='606' y='28' width='200' height='118' rx='18' fill='#065F46' stroke='#34D399' stroke-width='3'/><text x='706' y='78' text-anchor='middle' fill='#FFFFFF' font-family='Inter,sans-serif' font-size='24' font-weight='800'>3. STRICT QA</text><text x='706' y='114' text-anchor='middle' fill='#D1FAE5' font-family='JetBrains Mono,monospace' font-size='18'>WCAG + PDF</text></svg>"
     },
     {
       "type": "before_after",
       "name": "before-after-architecture",
+      "icon": "sparkles",
       "headline": "Same Goal. Opposite Reliability.",
       "before_label": "Fragile Single-Loop Agent",
       "before_text": "Generates raw images or unverified layouts with clipped text, low contrast, and zero repeatable structure.",
       "after_label": "Spec + Compiler + QA",
-      "after_text": "Typed JSON deck compiled via Chromium into PNGs + native PDF with WCAG 2.2 AA math verified automatically."
+      "after_text": "Typed JSON deck compiled via Chromium into PNGs + native PDF with WCAG 2.2 AA math verified automatically.",
+      "image": "assets/en-05-ba-3d.jpg",
+      "image_mode": "split_left",
+      "image_fit": "cover"
     },
     {
       "type": "checklist",
       "name": "ship-checklist",
+      "icon": "shield",
       "headline": "Production Ship Checklist",
       "subhead": "Run these 4 checks before publishing any automated asset:",
       "items": [
@@ -75,15 +89,20 @@
         { "ok": true, "text": "Enforce >= 4.5:1 contrast and >= 54px safe margins" },
         { "ok": true, "text": "Inspect a single contact sheet before release" },
         { "ok": false, "text": "Ship raw AI output without a visual gate" }
-      ]
+      ],
+      "svg": "<svg viewBox='0 0 840 165' xmlns='http://www.w3.org/2000/svg'><rect x='14' y='14' width='812' height='136' rx='20' fill='#172554' stroke='#60A5FA' stroke-width='3'/><rect x='42' y='40' width='175' height='84' rx='14' fill='#065F46' stroke='#34D399' stroke-width='2.5'/><text x='129' y='78' text-anchor='middle' fill='#FFFFFF' font-family='JetBrains Mono,monospace' font-size='22' font-weight='800'>WCAG AA</text><text x='129' y='108' text-anchor='middle' fill='#A7F3D0' font-family='JetBrains Mono,monospace' font-size='18'>0 FAILS</text><rect x='237' y='40' width='175' height='84' rx='14' fill='#065F46' stroke='#34D399' stroke-width='2.5'/><text x='324' y='78' text-anchor='middle' fill='#FFFFFF' font-family='JetBrains Mono,monospace' font-size='22' font-weight='800'>MARGINS</text><text x='324' y='108' text-anchor='middle' fill='#A7F3D0' font-family='JetBrains Mono,monospace' font-size='18'>&gt;= 54px</text><rect x='432' y='40' width='175' height='84' rx='14' fill='#065F46' stroke='#34D399' stroke-width='2.5'/><text x='519' y='78' text-anchor='middle' fill='#FFFFFF' font-family='JetBrains Mono,monospace' font-size='22' font-weight='800'>OVERFLOW</text><text x='519' y='108' text-anchor='middle' fill='#A7F3D0' font-family='JetBrains Mono,monospace' font-size='18'>0 CLIP</text><rect x='627' y='40' width='175' height='84' rx='14' fill='#065F46' stroke='#34D399' stroke-width='2.5'/><text x='714' y='78' text-anchor='middle' fill='#FFFFFF' font-family='JetBrains Mono,monospace' font-size='22' font-weight='800'>OVERLAP</text><text x='714' y='108' text-anchor='middle' fill='#A7F3D0' font-family='JetBrains Mono,monospace' font-size='18'>0 COLLIDE</text></svg>"
     },
     {
       "type": "cta_close",
       "name": "cta-open-source",
       "kicker": "MIT OPEN SOURCE",
+      "icon": "rocket",
       "headline": "Built with Viral Carousel Director",
       "body": "A zero-bloat AI Agent Skill for Claude Code, OpenAI Codex, Antigravity & Cursor.",
-      "cta": "Star on GitHub → ahmed-sysy"
+      "cta": "Star on GitHub → ahmed-sysy",
+      "image": "assets/en-07-cta-3d.jpg",
+      "image_fit": "contain",
+      "image_frame": false
     }
   ]
 }

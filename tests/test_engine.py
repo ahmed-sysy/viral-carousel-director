@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from scripts.render import (
+    ICONS,
     RATIO_MAP,
     REPO_DIR,
     build_deck_html,
@@ -12,6 +13,7 @@ from scripts.render import (
     format_bidi_text,
     hex_to_rgb,
     load_themes,
+    render_icon_svg,
     validate_spec,
 )
 
@@ -71,21 +73,62 @@ class CarouselEngineTests(unittest.TestCase):
         self.assertNotIn("bidi-ltr", ltr_out)
         self.assertIn("&lt;tag&gt;", ltr_out)
 
+    def test_builtin_icons_and_visual_modes(self) -> None:
+        self.assertGreaterEqual(len(ICONS), 16)
+        for icon_name in ("rocket", "shield", "cpu", "layers", "sparkles", "alert", "chart", "wand", "pdf", "ruler", "layout"):
+            svg = render_icon_svg(icon_name)
+            self.assertIn("<svg", svg)
+            self.assertIn("viewBox=\"0 0 24 24\"", svg)
+        self.assertEqual(render_icon_svg("nonexistent-icon"), "")
+
+        spec = {
+            "title": "Visual Modes Test",
+            "theme": "cobalt-brief",
+            "ratio": "4:5",
+            "slides": [
+                {
+                    "type": "hero_hook",
+                    "headline": "Hero",
+                    "icon": "cpu",
+                    "image": "examples/assets/en-01-hero-3d.jpg",
+                    "image_frame": False,
+                },
+                {
+                    "type": "worked_formula",
+                    "headline": "Formula",
+                    "rows": [{"icon": "code", "text": "Step", "val": "1"}],
+                    "svg": "<svg viewBox='0 0 100 40'><rect width='100' height='40'/></svg>",
+                },
+                {
+                    "type": "checklist",
+                    "headline": "Check",
+                    "icon": "shield",
+                    "items": [{"ok": True, "text": "Done"}],
+                    "svg": "<svg viewBox='0 0 100 40'><circle cx='20' cy='20' r='10'/></svg>",
+                },
+            ],
+        }
+        html_doc, _, _ = build_deck_html(spec, self.themes, REPO_DIR)
+        self.assertIn("slide-icon-badge", html_doc)
+        self.assertIn("math-icon-pill", html_doc)
+        self.assertIn("is-seamless", html_doc)
+        self.assertIn("slide-progress-fill", html_doc)
+
     def test_all_archetypes_and_ratios_build_html(self) -> None:
         slides = [
-            {"type": "hero_hook", "headline": "Hook", "big_figure": "5", "kicker": "NEW"},
-            {"type": "giant_stat", "headline": "Stat", "stat": "92%", "stat_label": "Pass"},
-            {"type": "myth_vs_reality", "headline": "Reality", "myth": "Myth", "body": "Truth"},
+            {"type": "hero_hook", "headline": "Hook", "big_figure": "5", "kicker": "NEW", "icon": "rocket"},
+            {"type": "giant_stat", "headline": "Stat", "stat": "92%", "stat_label": "Pass", "icon": "chart"},
+            {"type": "myth_vs_reality", "headline": "Reality", "myth": "Myth", "body": "Truth", "icon": "alert"},
             {
                 "type": "worked_formula",
                 "headline": "Formula",
-                "rows": [{"op": "+", "text": "Step", "val": "10"}],
+                "rows": [{"icon": "code", "text": "Step", "val": "10"}],
                 "result": "Done",
             },
             {"type": "checklist", "headline": "Check", "items": [{"ok": True, "text": "Yes"}, {"ok": False, "text": "No"}]},
             {"type": "before_after", "headline": "BA", "before_text": "Old", "after_text": "New"},
             {"type": "quote_card", "quote": "Ship deterministic code.", "speaker": "Engineer"},
-            {"type": "cta_close", "headline": "Try It", "cta": "Star Repo"},
+            {"type": "cta_close", "headline": "Try It", "cta": "Star Repo", "icon": "rocket"},
         ]
         for ratio, (exp_w, exp_h) in RATIO_MAP.items():
             spec = {"title": "Test", "theme": "obsidian-editorial", "ratio": ratio, "slides": slides}

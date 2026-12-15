@@ -2,7 +2,7 @@
 
 Supports two input modes:
   1) --spec <carousel.json> : Builds a crisp 8-archetype multi-slide deck using verified themes,
-     Arabic RTL / English LTR typography, inline SVGs, or local/URL images.
+     built-in SVG icons, Arabic RTL / English LTR typography, inline SVGs, or 3D/photo visuals.
   2) --html <custom.html>   : Renders any custom HTML containing `.slide` elements.
 
 Outputs automatically into --out-dir:
@@ -63,6 +63,37 @@ VALID_ARCHETYPES = {
     "quote_bubble",
     "point",
 }
+
+ICONS: dict[str, str] = {
+    "rocket": '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
+    "shield": '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+    "cpu": '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>',
+    "layers": '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+    "sparkles": '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4M19 17v4M3 5h4M17 19h4"/>',
+    "alert": '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    "check": '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    "target": '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    "chart": '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+    "bolt": '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    "globe": '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+    "code": '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+    "wand": '<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/>',
+    "pdf": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/><path d="M9 11h3"/>',
+    "eye": '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+    "ruler": '<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>',
+    "layout": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>',
+}
+
+
+def render_icon_svg(name: str, cls: str = "ui-icon") -> str:
+    body = ICONS.get(str(name).strip().lower())
+    if not body:
+        return ""
+    return (
+        f'<svg class="{html_lib.escape(cls)}" viewBox="0 0 24 24" fill="none" '
+        f'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        f"{body}</svg>"
+    )
 
 
 # --- Color & Contrast Math ---
@@ -213,7 +244,9 @@ def render_visual_block(slide: dict[str, Any], base_dir: Path | None) -> str:
     img_src = file_to_data_uri(slide.get("image", ""), base_dir)
     if img_src:
         fit = slide.get("image_fit", "contain")
-        return f'<img class="slide-img fit-{fit}" src="{img_src}" alt="">'
+        seamless = (slide.get("image_frame") is False) or bool(slide.get("seamless"))
+        seamless_cls = " is-seamless" if seamless else ""
+        return f'<img class="slide-img fit-{fit}{seamless_cls}" src="{img_src}" alt="">'
     return ""
 
 
@@ -251,8 +284,14 @@ def render_slide_inner(
     subhead = format_bidi_text(slide.get("subhead", ""), is_rtl) if slide.get("subhead") else ""
     body = format_bidi_text(slide.get("body", ""), is_rtl) if slide.get("body") else ""
     kicker = format_bidi_text(slide.get("kicker", ""), is_rtl) if slide.get("kicker") else ""
+    icon_svg = render_icon_svg(slide.get("icon", ""), "badge-svg") if slide.get("icon") else ""
+    icon_badge = f'<span class="slide-icon-badge">{icon_svg}</span>' if icon_svg else ""
+
     visual_html = render_visual_block(slide, base_dir)
     img_mode = slide.get("image_mode", "box")
+
+    pct = ((idx + 1) / max(1, total)) * 100.0
+    progress_bar = f'<div class="slide-progress-track"><div class="slide-progress-fill" style="width:{pct:.1f}%;"></div></div>'
 
     top_bar = f"""
       <div class="slide-top">
@@ -289,6 +328,21 @@ def render_slide_inner(
         corner_layer = f'<div class="corner-visual corner-{corner_pos}">{visual_html}</div>'
         visual_html = ""
 
+    def header_meta_row() -> str:
+        if icon_badge and kicker:
+            return f'<div class="header-meta-row">{icon_badge}<div class="kicker-tag">{kicker}</div></div>'
+        if kicker:
+            return f'<div class="kicker-tag">{kicker}</div>'
+        if icon_badge:
+            return f'<div class="header-meta-row">{icon_badge}</div>'
+        return ""
+
+    def title_block(h_tag: str = "h2", cls: str = "slide-h2", text: str = "") -> str:
+        t_html = f'<{h_tag} class="{cls}">{text}</{h_tag}>'
+        if icon_badge and not kicker:
+            return f'<div class="slide-title-row">{icon_badge}{t_html}</div>'
+        return t_html
+
     content_html = ""
 
     if stype == "hero_hook":
@@ -298,7 +352,7 @@ def render_slide_inner(
         content_html = f"""
           <div class="arch arch-hero">
             <div class="hero-copy-block">
-              {f'<div class="kicker-tag">{kicker}</div>' if kicker else ''}
+              {header_meta_row()}
               {num_html}
               <h1 class="hero-h1">{headline}</h1>
               {f'<p class="hero-sub">{subhead or body}</p>' if (subhead or body) else ''}
@@ -313,7 +367,8 @@ def render_slide_inner(
         side_cls = "side-flip" if (idx % 2 == 1) else ""
         content_html = f"""
           <div class="arch arch-quote {side_cls}">
-            {f'<h2 class="slide-h2">{headline}</h2>' if slide.get("quote") and slide.get("headline") else ''}
+            {header_meta_row() if kicker else ''}
+            {title_block("h2", "slide-h2", headline) if (slide.get("quote") and slide.get("headline")) else (icon_badge if not kicker else '')}
             <div class="quote-bubble-card">
               <div class="quote-text">“{quote}”</div>
               {f'<div class="quote-speaker">{speaker}</div>' if speaker else ''}
@@ -332,20 +387,27 @@ def render_slide_inner(
         for r in rows:
             val_raw = r.get("val", "")
             val_html = f'<span class="math-val" dir="ltr">{html_lib.escape(str(val_raw))}</span>' if val_raw else ""
+            row_icon = render_icon_svg(r.get("icon", ""), "math-row-svg") if r.get("icon") else ""
+            if row_icon:
+                lead_html = f'<span class="math-icon-pill">{row_icon}</span>'
+            else:
+                lead_html = f'<span class="math-op" dir="ltr">{html_lib.escape(str(r.get("op", "+")))}</span>'
             rows_list.append(
-                f'<div class="math-row"><span class="math-op" dir="ltr">{html_lib.escape(str(r.get("op", "+")))}</span>'
+                f'<div class="math-row">{lead_html}'
                 f'<span class="math-label">{format_bidi_text(r.get("text", ""), is_rtl)}</span>'
                 f'{val_html}</div>'
             )
         rows_html = "".join(rows_list)
         content_html = f"""
           <div class="arch arch-math">
-            <h2 class="slide-h2">{headline}</h2>
+            {header_meta_row() if kicker else ''}
+            {title_block("h2", "slide-h2", headline)}
             <div class="math-card">
               {rows_html}
               {f'<div class="math-total">{result_row}</div>' if result_row else ''}
             </div>
             {f'<p class="slide-takeaway">{body or subhead}</p>' if (body or subhead) else ''}
+            {f'<div class="inline-visual">{visual_html}</div>' if visual_html else ''}
           </div>
         """
 
@@ -365,10 +427,12 @@ def render_slide_inner(
             )
         content_html = f"""
           <div class="arch arch-checklist">
-            <h2 class="slide-h2">{headline}</h2>
+            {header_meta_row() if kicker else ''}
+            {title_block("h2", "slide-h2", headline)}
             {f'<p class="slide-sub">{subhead}</p>' if subhead else ''}
             <div class="chk-card">{"".join(items_html)}</div>
             {f'<p class="slide-takeaway">{body}</p>' if body else ''}
+            {f'<div class="inline-visual">{visual_html}</div>' if visual_html else ''}
           </div>
         """
 
@@ -379,7 +443,8 @@ def render_slide_inner(
         a_text = format_bidi_text(slide.get("after_text", ""), is_rtl)
         content_html = f"""
           <div class="arch arch-ba">
-            <h2 class="slide-h2">{headline}</h2>
+            {header_meta_row() if kicker else ''}
+            {title_block("h2", "slide-h2", headline)}
             <div class="ba-stack">
               <div class="ba-box ba-before">
                 <div class="ba-badge ba-badge-no">✕ {b_title}</div>
@@ -391,6 +456,7 @@ def render_slide_inner(
               </div>
             </div>
             {f'<p class="slide-takeaway">{body}</p>' if body else ''}
+            {f'<div class="inline-visual">{visual_html}</div>' if visual_html else ''}
           </div>
         """
 
@@ -399,7 +465,7 @@ def render_slide_inner(
         stat_label = format_bidi_text(slide.get("stat_label", ""), is_rtl) if slide.get("stat_label") else ""
         content_html = f"""
           <div class="arch arch-stat">
-            {f'<div class="kicker-tag">{kicker}</div>' if kicker else ''}
+            {header_meta_row()}
             <div class="giant-stat-num">{stat}</div>
             {f'<div class="giant-stat-label">{stat_label}</div>' if stat_label else ''}
             <h2 class="slide-h2">{headline}</h2>
@@ -410,9 +476,14 @@ def render_slide_inner(
 
     elif stype == "myth_vs_reality":
         myth = format_bidi_text(slide.get("myth", ""), is_rtl)
+        myth_row = (
+            f'<div class="header-meta-row">{icon_badge}<div class="myth-pill">✕ <span class="myth-strike">{myth}</span></div></div>'
+            if icon_badge
+            else f'<div class="myth-pill">✕ <span class="myth-strike">{myth}</span></div>'
+        )
         content_html = f"""
           <div class="arch arch-myth">
-            <div class="myth-pill">✕ <span class="myth-strike">{myth}</span></div>
+            {myth_row}
             <h2 class="slide-h2">{headline}</h2>
             <div class="reality-card">
               <p class="reality-body">{body or subhead}</p>
@@ -425,7 +496,7 @@ def render_slide_inner(
         cta_btn = format_bidi_text(slide.get("cta", website or "Follow for more"), is_rtl)
         content_html = f"""
           <div class="arch arch-cta">
-            {f'<div class="kicker-tag">{kicker}</div>' if kicker else ''}
+            {header_meta_row()}
             <h2 class="cta-h2">{headline}</h2>
             {f'<p class="cta-body">{body or subhead}</p>' if (body or subhead) else ''}
             <div class="cta-pill-box">{cta_btn}</div>
@@ -436,7 +507,8 @@ def render_slide_inner(
     else:
         content_html = f"""
           <div class="arch arch-point">
-            <h2 class="slide-h2">{headline}</h2>
+            {header_meta_row() if kicker else ''}
+            {title_block("h2", "slide-h2", headline)}
             {f'<p class="slide-body">{body or subhead}</p>' if (body or subhead) else ''}
             {f'<div class="inline-visual">{visual_html}</div>' if visual_html else ''}
           </div>
@@ -464,6 +536,7 @@ def render_slide_inner(
     )
     return f"""
       <div class="slide style-{theme.get('card_style', 'neo-editorial')} {ratio_cls}{extra_cls}" data-name="{slide_name}" style="{style_vars}">
+        {progress_bar}
         {bg_layer}
         {corner_layer}
         <div class="slide-safe">
@@ -560,6 +633,19 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     letter-spacing: 0;
     direction: {'rtl' if is_rtl else 'ltr'};
   }}
+  .slide::before {{
+    content: "";
+    position: absolute;
+    width: 680px;
+    height: 680px;
+    border-radius: 50%;
+    top: -220px;
+    right: -180px;
+    background: radial-gradient(circle, var(--s-accent) 0%, transparent 70%);
+    opacity: 0.08;
+    pointer-events: none;
+    z-index: 0;
+  }}
   .slide.style-obsidian-grid {{
     background-image:
       linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
@@ -567,8 +653,22 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     background-size: 48px 48px;
   }}
   .slide.style-neo-editorial {{
-    background-image: radial-gradient(rgba(15,23,42,0.07) 1.2px, transparent 1.2px);
+    background-image: radial-gradient(rgba(15,23,42,0.06) 1.2px, transparent 1.2px);
     background-size: 28px 28px;
+  }}
+  .slide-progress-track {{
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: 6px;
+    z-index: 4;
+    background: rgba(128,128,128,0.16);
+    display: flex;
+    justify-content: flex-start;
+  }}
+  .slide-progress-fill {{
+    height: 100%;
+    background: var(--s-accent);
   }}
   .slide-safe {{
     position: relative;
@@ -597,7 +697,7 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-top: 18px;
+    padding-top: 16px;
     font-size: 24px;
     font-weight: 700;
     color: var(--s-muted);
@@ -639,35 +739,63 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 20px 0;
+    padding: 18px 0;
     min-height: 0;
   }}
   .arch {{
     display: flex;
     flex-direction: column;
-    gap: 26px;
+    gap: 22px;
     height: 100%;
     justify-content: center;
   }}
+
+  /* Icons & Meta Rows */
+  .header-meta-row {{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }}
+  .slide-title-row {{
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }}
+  .slide-icon-badge {{
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    border-radius: 16px;
+    background: var(--s-card-bg);
+    color: var(--s-accent);
+    border: 2px solid var(--s-border);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }}
+  .badge-svg {{ width: 30px; height: 30px; display: block; }}
 
   /* Typography */
   .kicker-tag {{
     display: inline-block;
     align-self: flex-start;
-    padding: 10px 22px;
+    padding: 10px 24px;
     background: var(--s-card-bg);
     color: var(--s-card-ink);
-    border: 3px solid var(--s-border);
+    border: 2px solid var(--s-border);
+    border-radius: 999px;
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: 26px;
-    box-shadow: 5px 5px 0 var(--s-border);
+    font-size: 25px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
   }}
   .hero-big-figure {{
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: 132px;
-    line-height: 1.1;
+    font-size: 124px;
+    line-height: 1.05;
     color: var(--s-ink);
     font-variant-numeric: tabular-nums;
   }}
@@ -675,63 +803,64 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     margin: 0;
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: 82px;
+    font-size: 78px;
     line-height: 1.14;
     color: var(--s-ink);
     text-wrap: balance;
   }}
   .hero-sub {{
     margin: 0;
-    font-size: 36px;
-    line-height: 1.45;
+    font-size: 34px;
+    line-height: 1.44;
     font-weight: 600;
     color: var(--s-muted);
-    max-width: 94%;
+    max-width: 96%;
   }}
   .slide-h2 {{
     margin: 0;
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: 64px;
+    font-size: 58px;
     line-height: 1.18;
     color: var(--s-ink);
     text-wrap: balance;
   }}
   .slide-sub {{
     margin: 0;
-    font-size: 34px;
-    line-height: 1.45;
+    font-size: 32px;
+    line-height: 1.44;
     font-weight: 600;
     color: var(--s-muted);
   }}
   .slide-body, .slide-takeaway {{
     margin: 0;
-    font-size: 35px;
-    line-height: 1.48;
+    font-size: 33px;
+    line-height: 1.46;
     font-weight: 600;
     color: var(--s-ink);
   }}
 
-  /* Hero Stage */
-  .arch-hero {{ justify-content: space-between; }}
-  .hero-copy-block {{ display: flex; flex-direction: column; gap: 18px; }}
+  /* Hero & Visual Stages */
+  .arch-hero {{ justify-content: space-between; gap: 20px; }}
+  .hero-copy-block {{ display: flex; flex-direction: column; gap: 14px; }}
   .hero-visual-stage {{
     flex: 1;
-    min-height: 260px;
-    max-height: 480px;
+    min-height: 280px;
+    max-height: 490px;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
+    border-radius: 22px;
   }}
-  .hero-visual-stage .svg-wrap, .inline-visual .svg-wrap {{
+  .hero-visual-stage .svg-wrap, .inline-visual .svg-wrap, .split-media .svg-wrap {{
     width: 100%;
     height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
   }}
-  .hero-visual-stage .svg-wrap svg, .inline-visual .svg-wrap svg {{
+  .hero-visual-stage .svg-wrap svg, .inline-visual .svg-wrap svg, .split-media .svg-wrap svg {{
     width: 100%;
     height: 100%;
     max-height: 440px;
@@ -739,17 +868,29 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
   }}
   .slide-img.fit-contain {{ max-width: 100%; max-height: 100%; object-fit: contain; display: block; }}
   .slide-img.fit-cover {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
+  .slide-img.is-seamless {{
+    border-radius: 22px;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 72%, transparent 100%);
+    mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 72%, transparent 100%);
+  }}
   .inline-visual {{
-    max-height: 340px;
+    max-height: 360px;
     display: flex;
     justify-content: center;
     align-items: center;
     overflow: hidden;
-    border: 4px solid var(--s-border);
-    box-shadow: 8px 8px 0 var(--s-border);
+    border-radius: 18px;
+    border: 3px solid var(--s-border);
+    box-shadow: 0 14px 30px rgba(0,0,0,0.18);
     background: var(--s-card-bg);
   }}
-  .inline-visual:has(.svg-wrap) {{
+  .inline-visual.cta-visual {{
+    max-height: 420px;
+  }}
+  .inline-visual:has(.svg-wrap),
+  .inline-visual:has(.is-seamless) {{
     border: 0;
     box-shadow: none;
     background: transparent;
@@ -760,7 +901,7 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 36px;
+    gap: 34px;
     height: 100%;
     direction: ltr;
   }}
@@ -771,22 +912,24 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     direction: {'rtl' if is_rtl else 'ltr'};
   }}
   .split-media {{
-    flex: 0 0 43%;
-    height: 100%;
-    max-height: 920px;
+    flex: 0 0 42%;
+    height: 820px;
+    max-height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
+    border-radius: 22px;
   }}
   .split-media .slide-img {{
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center top;
+    object-position: center center;
     display: block;
-    border: 4px solid var(--s-border);
-    box-shadow: 8px 8px 0 var(--s-border);
+    border-radius: 22px;
+    border: 3px solid var(--s-border);
+    box-shadow: 0 18px 36px rgba(0,0,0,0.22);
   }}
   .split-media .slide-img.fit-contain {{
     object-fit: contain;
@@ -794,14 +937,16 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     border: 0;
     box-shadow: none;
   }}
-  .split-copy .slide-h2 {{ font-size: 54px; line-height: 1.15; }}
-  .split-copy .ba-box {{ padding: 24px 28px; }}
-  .split-copy .ba-content {{ font-size: 30px; line-height: 1.38; }}
-  .split-copy .slide-takeaway, .split-copy .slide-body {{ font-size: 30px; line-height: 1.44; }}
-  .split-copy .chk-card {{ padding: 26px 28px; gap: 18px; }}
-  .split-copy .chk-row {{ font-size: 30px; }}
-  .split-copy .quote-bubble-card {{ padding: 32px 34px; }}
-  .split-copy .quote-text {{ font-size: 38px; }}
+  .split-copy .slide-h2 {{ font-size: 50px; line-height: 1.16; }}
+  .split-copy .ba-box {{ padding: 22px 26px; }}
+  .split-copy .ba-content {{ font-size: 29px; line-height: 1.38; }}
+  .split-copy .slide-takeaway, .split-copy .slide-body, .split-copy .reality-body {{ font-size: 29px; line-height: 1.44; }}
+  .split-copy .reality-card {{ padding: 28px 30px; }}
+  .split-copy .myth-pill {{ font-size: 25px; padding: 12px 22px; }}
+  .split-copy .chk-card {{ padding: 24px 26px; gap: 16px; }}
+  .split-copy .chk-row {{ font-size: 28px; }}
+  .split-copy .quote-bubble-card {{ padding: 30px 32px; }}
+  .split-copy .quote-text {{ font-size: 36px; }}
 
   /* Corner Cutout */
   .corner-visual {{
@@ -835,19 +980,20 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
   .quote-bubble-card {{
     background: var(--s-card-bg);
     color: var(--s-card-ink);
-    border: 4px solid var(--s-border);
-    padding: 44px 48px;
-    box-shadow: 10px 10px 0 var(--s-border);
+    border: 3px solid var(--s-border);
+    border-radius: 18px;
+    padding: 42px 46px;
+    box-shadow: 0 14px 32px rgba(0,0,0,0.16);
     position: relative;
   }}
   .quote-text {{
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: 48px;
+    font-size: 46px;
     line-height: 1.32;
   }}
   .quote-speaker {{
-    margin-top: 22px;
+    margin-top: 20px;
     font-size: 28px;
     font-weight: 700;
     opacity: 0.9;
@@ -857,37 +1003,50 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
   .math-card {{
     background: var(--s-card-bg);
     color: var(--s-card-ink);
-    border: 4px solid var(--s-border);
-    padding: 36px 42px;
-    box-shadow: 10px 10px 0 var(--s-border);
+    border: 3px solid var(--s-border);
+    border-radius: 18px;
+    padding: 30px 38px;
+    box-shadow: 0 14px 32px rgba(0,0,0,0.16);
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
   }}
   .math-row {{
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 18px;
-    font-size: 35px;
+    font-size: 33px;
     font-weight: 700;
-    line-height: 1.35;
+    line-height: 1.32;
   }}
   .math-op {{
     font-family: var(--font-mono);
     font-weight: 800;
-    font-size: 36px;
+    font-size: 34px;
     min-width: 34px;
     color: var(--s-accent);
   }}
+  .math-icon-pill {{
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 2px solid var(--s-border);
+    color: var(--s-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }}
+  .math-row-svg {{ width: 24px; height: 24px; display: block; }}
   .math-label {{ flex: 1; }}
-  .math-val {{ font-family: var(--font-mono); font-weight: 700; font-size: 33px; font-variant-numeric: tabular-nums; }}
+  .math-val {{ font-family: var(--font-mono); font-weight: 700; font-size: 30px; font-variant-numeric: tabular-nums; }}
   .math-total {{
-    margin-top: 10px;
-    padding-top: 20px;
-    border-top: 4px solid var(--s-border);
+    margin-top: 8px;
+    padding-top: 18px;
+    border-top: 3px solid var(--s-border);
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: 44px;
+    font-size: 40px;
     line-height: 1.25;
   }}
 
@@ -895,61 +1054,64 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
   .chk-card {{
     background: var(--s-card-bg);
     color: var(--s-card-ink);
-    border: 4px solid var(--s-border);
-    padding: 34px 40px;
-    box-shadow: 10px 10px 0 var(--s-border);
+    border: 3px solid var(--s-border);
+    border-radius: 18px;
+    padding: 30px 36px;
+    box-shadow: 0 14px 32px rgba(0,0,0,0.16);
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 18px;
   }}
   .chk-row {{
     display: flex;
     align-items: flex-start;
-    gap: 20px;
-    font-size: 35px;
+    gap: 18px;
+    font-size: 33px;
     font-weight: 700;
-    line-height: 1.38;
+    line-height: 1.36;
   }}
-  .chk-svg {{ width: 38px; height: 38px; flex-shrink: 0; margin-top: 6px; }}
+  .chk-svg {{ width: 36px; height: 36px; flex-shrink: 0; margin-top: 4px; }}
   .chk-ok {{ color: var(--chk-ok, #15803D); }}
   .chk-no {{ color: var(--chk-no, #B91C1C); }}
 
   /* Before / After */
-  .ba-stack {{ display: flex; flex-direction: column; gap: 24px; }}
+  .ba-stack {{ display: flex; flex-direction: column; gap: 20px; }}
   .ba-box {{
     background: var(--s-card-bg);
     color: var(--s-card-ink);
-    border: 4px solid var(--s-border);
-    padding: 32px 38px;
-    box-shadow: 8px 8px 0 var(--s-border);
+    border: 3px solid var(--s-border);
+    border-radius: 18px;
+    padding: 28px 34px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.14);
   }}
   .ba-badge {{
     display: inline-block;
     padding: 8px 20px;
+    border-radius: 999px;
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: 26px;
-    margin-bottom: 14px;
+    font-size: 24px;
+    margin-bottom: 12px;
   }}
   .ba-badge-no {{ background: #B91C1C; color: #FFFFFF; }}
   .ba-badge-ok {{ background: #15803D; color: #FFFFFF; }}
-  .ba-content {{ font-size: 35px; font-weight: 700; line-height: 1.42; }}
+  .ba-content {{ font-size: 34px; font-weight: 700; line-height: 1.42; }}
 
   /* Giant Stat */
   .giant-stat-num {{
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: 156px;
-    line-height: 1.08;
+    font-size: 146px;
+    line-height: 1.05;
     color: var(--s-ink);
     font-variant-numeric: tabular-nums;
   }}
   .giant-stat-label {{
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: 38px;
+    font-size: 35px;
     color: var(--s-muted);
-    margin-top: -8px;
+    margin-top: -6px;
   }}
 
   /* Myth vs Reality */
@@ -958,36 +1120,38 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     align-self: flex-start;
     background: #991B1B;
     color: #FFFFFF;
-    padding: 14px 28px;
+    padding: 13px 26px;
+    border-radius: 999px;
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: 30px;
-    border: 3px solid #0F172A;
+    font-size: 28px;
+    border: 2px solid #0F172A;
   }}
   .myth-strike {{ text-decoration: line-through; }}
   .reality-card {{
     background: var(--s-card-bg);
     color: var(--s-card-ink);
-    border: 4px solid var(--s-border);
-    padding: 38px 42px;
-    box-shadow: 10px 10px 0 var(--s-border);
+    border: 3px solid var(--s-border);
+    border-radius: 18px;
+    padding: 34px 38px;
+    box-shadow: 0 14px 32px rgba(0,0,0,0.16);
   }}
-  .reality-body {{ margin: 0; font-size: 37px; font-weight: 700; line-height: 1.48; }}
+  .reality-body {{ margin: 0; font-size: 35px; font-weight: 700; line-height: 1.48; }}
 
   /* CTA Close */
-  .arch-cta {{ justify-content: center; gap: 32px; }}
+  .arch-cta {{ justify-content: center; gap: 22px; }}
   .cta-h2 {{
     margin: 0;
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: 78px;
+    font-size: 68px;
     line-height: 1.15;
   }}
   .cta-body {{
     margin: 0;
-    font-size: 36px;
+    font-size: 33px;
     font-weight: 600;
-    line-height: 1.48;
+    line-height: 1.46;
     color: var(--s-muted);
   }}
   .cta-pill-box {{
@@ -995,28 +1159,29 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     align-self: flex-start;
     background: var(--s-card-bg);
     color: var(--s-card-ink);
-    border: 4px solid var(--s-border);
-    padding: 24px 44px;
+    border: 3px solid var(--s-border);
+    border-radius: 999px;
+    padding: 20px 42px;
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: 40px;
-    box-shadow: 10px 10px 0 var(--s-border);
+    font-size: 36px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.16);
   }}
 
-  /* Aspect ratio tuning for compact heights */
+  /* Aspect ratio tuning */
   .slide.ratio-1x1 .slide-safe,
   .slide.ratio-16x9 .slide-safe {{
     padding: 56px 64px 54px;
   }}
-  .slide.ratio-16x9 .hero-big-figure {{ font-size: 96px; }}
-  .slide.ratio-16x9 .hero-h1 {{ font-size: 64px; }}
-  .slide.ratio-16x9 .slide-h2 {{ font-size: 52px; }}
-  .slide.ratio-16x9 .giant-stat-num {{ font-size: 112px; }}
-  .slide.ratio-16x9 .hero-visual-stage {{ max-height: 260px; min-height: 180px; }}
-  .slide.ratio-16x9 .inline-visual {{ max-height: 220px; }}
-  .slide.ratio-1x1 .hero-big-figure {{ font-size: 108px; }}
-  .slide.ratio-1x1 .hero-h1 {{ font-size: 70px; }}
-  .slide.ratio-1x1 .hero-visual-stage {{ max-height: 320px; min-height: 200px; }}
+  .slide.ratio-16x9 .hero-big-figure {{ font-size: 92px; }}
+  .slide.ratio-16x9 .hero-h1 {{ font-size: 60px; }}
+  .slide.ratio-16x9 .slide-h2 {{ font-size: 48px; }}
+  .slide.ratio-16x9 .giant-stat-num {{ font-size: 108px; }}
+  .slide.ratio-16x9 .hero-visual-stage {{ max-height: 240px; min-height: 160px; }}
+  .slide.ratio-16x9 .inline-visual {{ max-height: 200px; }}
+  .slide.ratio-1x1 .hero-big-figure {{ font-size: 104px; }}
+  .slide.ratio-1x1 .hero-h1 {{ font-size: 68px; }}
+  .slide.ratio-1x1 .hero-visual-stage {{ max-height: 300px; min-height: 190px; }}
 
   /* Print mode for LinkedIn PDF */
   @media print {{
@@ -1119,7 +1284,7 @@ JS_SLIDE_QA = r"""
 
     for (const el of slide.querySelectorAll('*')) {
       const tag = el.tagName.toLowerCase();
-      if (['svg', 'path', 'rect', 'circle', 'line', 'polygon', 'g', 'style', 'script'].includes(tag)) continue;
+      if (['svg', 'path', 'rect', 'circle', 'line', 'polygon', 'polyline', 'g', 'style', 'script'].includes(tag)) continue;
       let dText = '';
       for (const n of el.childNodes) if (n.nodeType === 3) dText += n.textContent;
       dText = dText.replace(/\s+/g, ' ').trim();
@@ -1154,7 +1319,6 @@ JS_SLIDE_QA = r"""
       }
     }
 
-    // Bounding-box overlap checks across key structural zones
     const zones = [];
     for (const sel of ['.slide-top', '.slide-main', '.slide-footer', '.corner-visual']) {
       const node = slide.querySelector(sel);
@@ -1167,7 +1331,6 @@ JS_SLIDE_QA = r"""
     }
     for (let i = 0; i < zones.length; i++) {
       for (let j = i + 1; j < zones.length; j++) {
-        // .corner-visual intentionally sits inside reserved padding of .slide-main unless overlapping .arch children
         if (zones[i].sel === '.corner-visual' || zones[j].sel === '.corner-visual') continue;
         if (rectsOverlap(zones[i].rect, zones[j].rect, 4)) {
           overlapViolations.push({ a: zones[i].sel, b: zones[j].sel });

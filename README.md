@@ -5,21 +5,21 @@
 [![CI](https://github.com/ahmed-sysy/viral-carousel-director/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmed-sysy/viral-carousel-director/actions/workflows/ci.yml)
 [![Works With](https://img.shields.io/badge/AI%20Agents-Claude%20Code%20%7C%20Codex%20%7C%20Cursor%20%7C%20Antigravity-111827.svg)](#ai-agent-installation)
 
-**Turn any topic, repository, or article into pixel-exact Instagram (`4:5` / `1:1`), LinkedIn Native Document PDF, and X carousels — with native English LTR & Arabic RTL typography and strict mathematical WCAG 2.2 AA QA.**
+**Turn any topic, repository, or article into art-directed Instagram (`4:5` / `1:1`), LinkedIn Native Document PDF, and X carousels — combining 3D editorial visuals, built-in SVG icons & charts, native English LTR & Arabic RTL typography, and strict mathematical WCAG 2.2 AA QA.**
 
-Zero Remotion bloat. Zero `html2canvas` ligature bugs. Zero external image APIs required.
+Zero Remotion bloat. Zero `html2canvas` ligature bugs. Runs 100% offline with zero API keys required (plus an optional `generate_visuals.py` helper for custom 3D illustrations).
 
 ---
 
 ## Why This Exists (vs. Existing Approaches)
 
-| Approach | LinkedIn Native PDF | Arabic / RTL Shaping | Mathematical WCAG & Margin QA | Setup Overhead |
-| :--- | :---: | :---: | :---: | :--- |
-| **Python / Pillow Templates** | Manual | Broken without extra shapers | None | Medium |
-| **`html2canvas` Web Exporters** | Blurry raster | Frequently breaks ligatures | None | Medium |
-| **Remotion / TypeScript Pipelines** | Video-first | Manual CSS overrides | Rare | Heavy (`node_modules` + FFmpeg) |
-| **Prompt-Only Carousel Skills** | None (copy-paste) | Depends on external image gen | None | Manual hand-off |
-| **`viral-carousel-director` (This Repo)** | **Native vector-crisp multi-page PDF** | **Chromium + Cairo / IBM Plex + BiDi isolation** | **`--strict` exit code `1` on contrast/margin/overflow/overlap** | **Lightweight Python + Playwright** |
+| Approach | LinkedIn Native PDF | Visual Richness (3D / SVG / Split) | Arabic / RTL Shaping | Mathematical WCAG & Margin QA | Setup Overhead |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Python / Pillow Templates** | Manual | Basic boxes | Broken without extra shapers | None | Medium |
+| **`html2canvas` Web Exporters** | Blurry raster | Limited CSS | Frequently breaks ligatures | None | Medium |
+| **Remotion / TypeScript Pipelines** | Video-first | Code-only | Manual CSS overrides | Rare | Heavy (`node_modules` + FFmpeg) |
+| **Prompt-Only Carousel Skills** | None (copy-paste) | External copy-paste | Depends on image gen | None | Manual hand-off |
+| **`viral-carousel-director` (This Repo)** | **Native vector-crisp multi-page PDF** | **3D art + 17 SVG icons + charts + split layouts** | **Chromium + Cairo / IBM Plex + BiDi isolation** | **`--strict` exit code `1` on contrast/margin/overflow/overlap** | **Lightweight Python + Playwright** |
 
 ---
 
@@ -30,6 +30,14 @@ Zero Remotion bloat. Zero `html2canvas` ligature bugs. Zero external image APIs 
 
 ### Arabic RTL (`warm-editorial` theme — 6 slides, `1080×1350`, native BiDi isolation)
 ![Arabic RTL Demo Contact Sheet](docs/demo-ar-contact-sheet.jpg)
+
+---
+
+## 3 Visual Modes
+
+1. **Mode A — Zero-API Code-Drawn SVGs + Built-in Icons:** 17 crisp stroke-based icons (`cpu`, `rocket`, `shield`, `chart`, `layers`, `wand`, `pdf`, `ruler`, etc.) + inline `<svg>` charts, node graphs, and blueprints.
+2. **Mode B — 3D / Editorial Illustrations:** Pair matching-ground 3D scenes seamlessly (`"image_frame": false` or `split_left` / `split_right`). Bring your own PNG/JPGs or use the optional [`scripts/generate_visuals.py`](scripts/generate_visuals.py) helper (`GEMINI_API_KEY`).
+3. **Mode C — Real Product Screenshots / Photos:** Drop UI captures cleanly into framed split or box cards.
 
 ---
 
@@ -78,7 +86,7 @@ Drop `SKILL.md` (with `presets/`, `references/`, and `scripts/`) into your AI co
   ```
 
 Once installed, ask your agent:
-> *"Use `viral-carousel-director` to design a 7-slide `4:5` carousel from this README in the `cobalt-brief` theme and run `--strict` QA."*
+> *"Use `viral-carousel-director` to design a 7-slide `4:5` carousel from this README in the `cobalt-brief` theme with icons/diagrams and run `--strict` QA."*
 
 ---
 
