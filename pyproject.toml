@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "viral-carousel-director"
+version = "1.0.0"
+description = "AI Agent Skill & deterministic Playwright CLI for Instagram 4:5/1:1, LinkedIn native swipeable PDF, and X carousels with native RTL/LTR support and WCAG 2.2 AA QA."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Ahmed Sysy" }]
+keywords = ["carousel", "linkedin-pdf", "instagram", "agent-skill", "claude-code", "codex", "playwright", "rtl", "arabic", "wcag"]
+dependencies = [
+  "playwright>=1.45.0",
+  "Pillow>=10.0.0",
+  "pypdf>=4.0.0",
+]
+
+[project.scripts]
+viral-carousel = "scripts.render:main"
+
+[tool.setuptools.packages.find]
+include = ["scripts*"]

@@ -1,0 +1,141 @@
+# Viral Carousel Director
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10+-3776AB.svg)](https://www.python.org/downloads/)
+[![CI](https://github.com/ahmed-sysy/viral-carousel-director/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmed-sysy/viral-carousel-director/actions/workflows/ci.yml)
+[![Works With](https://img.shields.io/badge/AI%20Agents-Claude%20Code%20%7C%20Codex%20%7C%20Cursor%20%7C%20Antigravity-111827.svg)](#ai-agent-installation)
+
+**Turn any topic, repository, or article into pixel-exact Instagram (`4:5` / `1:1`), LinkedIn Native Document PDF, and X carousels — with native English LTR & Arabic RTL typography and strict mathematical WCAG 2.2 AA QA.**
+
+Zero Remotion bloat. Zero `html2canvas` ligature bugs. Zero external image APIs required.
+
+---
+
+## Why This Exists (vs. Existing Approaches)
+
+| Approach | LinkedIn Native PDF | Arabic / RTL Shaping | Mathematical WCAG & Margin QA | Setup Overhead |
+| :--- | :---: | :---: | :---: | :--- |
+| **Python / Pillow Templates** | Manual | Broken without extra shapers | None | Medium |
+| **`html2canvas` Web Exporters** | Blurry raster | Frequently breaks ligatures | None | Medium |
+| **Remotion / TypeScript Pipelines** | Video-first | Manual CSS overrides | Rare | Heavy (`node_modules` + FFmpeg) |
+| **Prompt-Only Carousel Skills** | None (copy-paste) | Depends on external image gen | None | Manual hand-off |
+| **`viral-carousel-director` (This Repo)** | **Native vector-crisp multi-page PDF** | **Chromium + Cairo / IBM Plex + BiDi isolation** | **`--strict` exit code `1` on contrast/margin/overflow/overlap** | **Lightweight Python + Playwright** |
+
+---
+
+## Live Rendered Output (English LTR & Arabic RTL)
+
+### English LTR (`cobalt-brief` theme — 7 slides, `1080×1350`, 7-page LinkedIn PDF)
+![English Demo Contact Sheet](docs/demo-en-contact-sheet.jpg)
+
+### Arabic RTL (`warm-editorial` theme — 6 slides, `1080×1350`, native BiDi isolation)
+![Arabic RTL Demo Contact Sheet](docs/demo-ar-contact-sheet.jpg)
+
+---
+
+## 60-Second Quickstart
+
+```bash
+git clone https://github.com/ahmed-sysy/viral-carousel-director.git
+cd viral-carousel-director
+pip install -r requirements.txt
+playwright install chromium
+
+# Render the English 7-slide demo + LinkedIn PDF + X Pack + Strict QA
+python scripts/render.py --spec examples/en-ai-agents-carousel.json --out-dir out/demo-en --export-x-pack --strict
+
+# Render the Arabic RTL 6-slide demo + Strict QA
+python scripts/render.py --spec examples/ar-rtl-showcase.json --out-dir out/demo-ar --strict
+```
+
+Example `--strict` output:
+```text
+CAROUSEL RENDER COMPLETE -> out/demo-en
+  Slides PNGs   : 7 (1080x1350)
+  LinkedIn PDF  : out/demo-en/ai-agent-workflow-mistakes-linkedin.pdf (pages=7)
+  Contact Sheet : out/demo-en/contact-sheet.jpg
+  X Pack        : out/demo-en/x-pack
+  QA Verdict    : PASS (contrast=0, margins=0, overflow=0, overlap=0)
+```
+
+---
+
+## AI Agent Installation
+
+Drop `SKILL.md` (with `presets/`, `references/`, and `scripts/`) into your AI coding assistant's skills directory:
+
+- **Claude Code (Global):**
+  ```bash
+  git clone https://github.com/ahmed-sysy/viral-carousel-director.git ~/.claude/skills/viral-carousel-director
+  ```
+- **OpenAI Codex (Global):**
+  ```bash
+  git clone https://github.com/ahmed-sysy/viral-carousel-director.git ~/.codex/skills/viral-carousel-director
+  ```
+- **Project-Level (Antigravity / Cursor / Claude Code):**
+  ```bash
+  git clone https://github.com/ahmed-sysy/viral-carousel-director.git .agents/skills/viral-carousel-director
+  ```
+
+Once installed, ask your agent:
+> *"Use `viral-carousel-director` to design a 7-slide `4:5` carousel from this README in the `cobalt-brief` theme and run `--strict` QA."*
+
+---
+
+## 5 WCAG-Verified Themes
+
+Every theme in [`presets/themes.json`](presets/themes.json) is verified by [`tests/test_engine.py`](tests/test_engine.py) so every foreground/background pair meets `>= 4.5:1`:
+
+| Theme | Aesthetic | Style |
+| :--- | :--- | :--- |
+| `obsidian-editorial` | Deep dark grid + slate charcoal + electric amber highlights | `obsidian-grid` |
+| `warm-editorial` | Warm print paper + deep ink + soft sand accents | `neo-editorial` |
+| `cobalt-brief` | Deep cobalt navy + ice white + royal blue | `neo-editorial` |
+| `sage-studio` | Forest ink + mint cream + warm ivory | `neo-editorial` |
+| `cyber-minimal` | Pitch black + acid lime + clean zinc | `obsidian-grid` |
+
+Inspect exact hex codes and computed contrast ratios anytime:
+```bash
+python scripts/render.py --list-themes
+```
+
+---
+
+## 8 Slide Archetypes & 4 Aspect Ratios
+
+- **Archetypes:** `hero_hook`, `giant_stat`, `myth_vs_reality`, `worked_formula`, `checklist`, `before_after`, `quote_card`, `cta_close` — full schema in [`references/archetypes.md`](references/archetypes.md).
+- **Ratios:** `4:5` (`1080×1350`, default), `1:1` (`1080×1080`), `16:9` (`1600×900`), `9:16` (`1080×1920`).
+- **Custom HTML Support:** Already wrote custom `.slide` HTML? Render and QA it directly:
+  ```bash
+  python scripts/render.py --html custom_deck.html --out-dir out/custom --width 1080 --height 1350 --strict
+  ```
+
+---
+
+## CLI Reference
+
+| Flag | Description |
+| :--- | :--- |
+| `--spec <file.json>` | Render from a structured carousel JSON spec |
+| `--html <file.html>` | Render from a custom HTML file containing `.slide` blocks |
+| `--out-dir <dir>` | Output directory for PNGs, PDF, `contact-sheet.jpg`, and `qa_report.json` |
+| `--pdf-name <name.pdf>` | Override output LinkedIn Document PDF filename |
+| `--validate-only` | Validate schema & theme WCAG math without launching Chromium |
+| `--export-x-pack` | Export up to 4 slides + `publishing-kit.txt` into `x-pack/` |
+| `--strict` | Exit with code `1` if contrast, margin, overflow, overlap, or PDF page count fails |
+| `--list-themes` | Print all bundled themes and verified contrast ratios |
+
+---
+
+## Running Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+---
+
+## Contributing & License
+
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Released under the [MIT License](LICENSE) by **Ahmed Sysy** ([GitHub](https://github.com/ahmed-sysy)).

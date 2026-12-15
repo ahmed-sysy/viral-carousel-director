@@ -1,0 +1,89 @@
+{
+  "title": "7 Mistakes Killing Your AI Agent Workflows",
+  "theme": "cobalt-brief",
+  "ratio": "4:5",
+  "dir": "ltr",
+  "lang": "en",
+  "handle": "@ahmedsysy",
+  "website": "github.com/ahmed-sysy",
+  "pdf_filename": "ai-agent-workflow-mistakes-linkedin.pdf",
+  "swipe_label": "Swipe →",
+  "end_label": "Save this",
+  "publishing": {
+    "x_thread": [
+      "7 mistakes silently killing your AI agent workflows (and the architecture fixes that cut silent failures by 4.2x).\n\nA visual breakdown 🧵👇",
+      "Mistake #1: Expecting a longer system prompt to enforce layout, contrast, or schema guarantees.\n\nSeparate planning (JSON spec) from execution (deterministic renderer + strict QA exit codes).",
+      "Full 7-slide LinkedIn PDF + open-source skill (MIT) built with Viral Carousel Director:\nhttps://github.com/ahmed-sysy/viral-carousel-director"
+    ],
+    "linkedin_caption": "Most AI agent workflows fail silently because planning and rendering live inside one unstructured loop.\n\nSwipe through the 7-slide blueprint to separate your typed spec, deterministic compiler, and strict QA gate.\n\nSave this deck for your next agent architecture review.",
+    "instagram_caption": "7 mistakes killing your AI agent workflows — and how a 3-layer deterministic architecture fixes them.\n\nSave this for your next build.\n\n#AIAgents #DeveloperTools #SystemDesign #Automation #OpenSource"
+  },
+  "slides": [
+    {
+      "type": "hero_hook",
+      "name": "hook-7-mistakes",
+      "kicker": "AI AGENT PLAYBOOK",
+      "big_figure": "7",
+      "headline": "Mistakes Killing Your AI Agent Workflows",
+      "subhead": "Why monolithic prompts fail silently in production — and how deterministic gates fix them.",
+      "svg": "<svg viewBox='0 0 820 360' xmlns='http://www.w3.org/2000/svg'><rect x='18' y='40' width='220' height='120' rx='18' fill='#133657' stroke='#38BDF8' stroke-width='4'/><text x='128' y='92' text-anchor='middle' fill='#F8FAFC' font-family='Inter,sans-serif' font-size='26' font-weight='800'>SPEC JSON</text><text x='128' y='128' text-anchor='middle' fill='#CBD5E1' font-family='JetBrains Mono,monospace' font-size='20'>Plan &amp; Schema</text><path d='M244 100 L300 100' stroke='#38BDF8' stroke-width='5' stroke-linecap='round'/><polygon points='296,88 318,100 296,112' fill='#38BDF8'/><rect x='322' y='40' width='220' height='120' rx='18' fill='#133657' stroke='#38BDF8' stroke-width='4'/><text x='432' y='92' text-anchor='middle' fill='#F8FAFC' font-family='Inter,sans-serif' font-size='26' font-weight='800'>RENDERER</text><text x='432' y='128' text-anchor='middle' fill='#CBD5E1' font-family='JetBrains Mono,monospace' font-size='20'>Zero Drift</text><path d='M548 100 L604 100' stroke='#34D399' stroke-width='5' stroke-linecap='round'/><polygon points='600,88 622,100 600,112' fill='#34D399'/><rect x='626' y='40' width='176' height='120' rx='18' fill='#065F46' stroke='#34D399' stroke-width='4'/><text x='714' y='92' text-anchor='middle' fill='#FFFFFF' font-family='Inter,sans-serif' font-size='26' font-weight='800'>QA GATE</text><text x='714' y='128' text-anchor='middle' fill='#D1FAE5' font-family='JetBrains Mono,monospace' font-size='20'>PASS / FAIL</text><rect x='18' y='210' width='784' height='110' rx='18' fill='#0A192F' stroke='#3B82F6' stroke-width='3' stroke-dasharray='10 8'/><text x='410' y='260' text-anchor='middle' fill='#38BDF8' font-family='JetBrains Mono,monospace' font-size='24' font-weight='700'>DETERMINISTIC PIPELINE &gt; PROMPT HOPE</text><text x='410' y='296' text-anchor='middle' fill='#CBD5E1' font-family='Inter,sans-serif' font-size='20'>Strict verification catches layout, contrast, and state bugs before shipping</text></svg>"
+    },
+    {
+      "type": "myth_vs_reality",
+      "name": "myth-longer-prompt",
+      "myth": "Just write a longer system prompt",
+      "headline": "Prompts cannot enforce hard boundaries",
+      "body": "When planning, styling, and verification happen inside one free-form generation step, subtle defects compound quietly on every run."
+    },
+    {
+      "type": "giant_stat",
+      "name": "stat-reliability",
+      "kicker": "SYSTEM BENCHMARK",
+      "stat": "4.2x",
+      "stat_label": "Fewer broken outputs with strict QA exit codes",
+      "headline": "Verify outputs with math, not vibes",
+      "body": "Compute contrast ratios, bounding boxes, and overflow inside the pipeline so defective artifacts fail immediately."
+    },
+    {
+      "type": "worked_formula",
+      "name": "formula-three-layers",
+      "headline": "The 3-Layer Agent Pipeline",
+      "rows": [
+        { "op": "01", "text": "Structured Storyboard Spec", "val": "JSON" },
+        { "op": "02", "text": "Deterministic Code Renderer", "val": "HTML→PNG" },
+        { "op": "03", "text": "Automated Strict QA Gate", "val": "Exit 0/1" }
+      ],
+      "result": "Repeatable studio output on every run",
+      "body": "Keep LLM creativity in Layer 1 and lock precision in Layers 2 & 3."
+    },
+    {
+      "type": "before_after",
+      "name": "before-after-architecture",
+      "headline": "Same Goal. Opposite Reliability.",
+      "before_label": "Fragile Single-Loop Agent",
+      "before_text": "Generates raw images or unverified layouts with clipped text, low contrast, and zero repeatable structure.",
+      "after_label": "Spec + Compiler + QA",
+      "after_text": "Typed JSON deck compiled via Chromium into PNGs + native PDF with WCAG 2.2 AA math verified automatically."
+    },
+    {
+      "type": "checklist",
+      "name": "ship-checklist",
+      "headline": "Production Ship Checklist",
+      "subhead": "Run these 4 checks before publishing any automated asset:",
+      "items": [
+        { "ok": true, "text": "Separate schema validation from browser rendering" },
+        { "ok": true, "text": "Enforce >= 4.5:1 contrast and >= 54px safe margins" },
+        { "ok": true, "text": "Inspect a single contact sheet before release" },
+        { "ok": false, "text": "Ship raw AI output without a visual gate" }
+      ]
+    },
+    {
+      "type": "cta_close",
+      "name": "cta-open-source",
+      "kicker": "MIT OPEN SOURCE",
+      "headline": "Built with Viral Carousel Director",
+      "body": "A zero-bloat AI Agent Skill for Claude Code, OpenAI Codex, Antigravity & Cursor.",
+      "cta": "Star on GitHub → ahmed-sysy"
+    }
+  ]
+}

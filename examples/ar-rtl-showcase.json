@@ -1,0 +1,68 @@
+{
+  "title": "5 قواعد لتصميم كاروسيل احترافي بالذكاء الاصطناعي",
+  "theme": "warm-editorial",
+  "ratio": "4:5",
+  "dir": "rtl",
+  "lang": "ar",
+  "handle": "@ahmedsysy",
+  "website": "github.com/ahmed-sysy",
+  "pdf_filename": "arabic-rtl-carousel-showcase.pdf",
+  "swipe_label": "اسحب ←",
+  "end_label": "احفظ المنشور",
+  "slides": [
+    {
+      "type": "hero_hook",
+      "name": "hook-arabic-rules",
+      "kicker": "دليل التصميم البرمجي",
+      "big_figure": "5",
+      "headline": "قواعد تحول الكاروسيل العادي لتصميم استوديو",
+      "subhead": "بدون فوتوشوب وبدون حروف متقطعة بمقاس 4:5 وتباين محسوب 4.5:1",
+      "svg": "<svg direction='ltr' viewBox='0 0 820 340' xmlns='http://www.w3.org/2000/svg'><rect x='24' y='30' width='230' height='260' rx='18' fill='#FFFFFF' stroke='#0F172A' stroke-width='4'/><rect x='46' y='56' width='186' height='36' rx='8' fill='#C2410C'/><rect x='46' y='112' width='186' height='24' rx='6' fill='#0F172A'/><rect x='86' y='152' width='146' height='18' rx='5' fill='#334155'/><rect x='46' y='210' width='186' height='54' rx='10' fill='#F3EDE2' stroke='#0F172A' stroke-width='3'/><rect x='295' y='30' width='230' height='260' rx='18' fill='#0F172A' stroke='#0F172A' stroke-width='4'/><text x='410' y='135' text-anchor='middle' direction='ltr' fill='#FBBF24' font-family='JetBrains Mono,monospace' font-size='56' font-weight='800'>4:5</text><text x='410' y='190' text-anchor='middle' direction='ltr' fill='#F8FAFC' font-family='JetBrains Mono,monospace' font-size='26' font-weight='700'>1080×1350</text><rect x='335' y='224' width='150' height='36' rx='8' fill='#15803D'/><text x='410' y='249' text-anchor='middle' direction='ltr' fill='#FFFFFF' font-family='JetBrains Mono,monospace' font-size='20' font-weight='700'>WCAG AA ✓</text><rect x='566' y='30' width='230' height='260' rx='18' fill='#FFFFFF' stroke='#0F172A' stroke-width='4'/><text x='681' y='125' text-anchor='middle' direction='ltr' fill='#0F172A' font-family='JetBrains Mono,monospace' font-size='44' font-weight='800'>PDF</text><text x='681' y='175' text-anchor='middle' direction='ltr' fill='#334155' font-family='JetBrains Mono,monospace' font-size='22' font-weight='700'>PNG + X PACK</text><rect x='596' y='212' width='170' height='46' rx='10' fill='#0F172A'/><text x='681' y='242' text-anchor='middle' direction='ltr' fill='#FFFFFF' font-family='JetBrains Mono,monospace' font-size='22' font-weight='700'>RTL READY</text></svg>"
+    },
+    {
+      "type": "myth_vs_reality",
+      "name": "myth-arabic-shaping",
+      "myth": "أدوات التصوير السريعة تكفي للنصوص العربية",
+      "headline": "الحروف المتقطعة تقتل مصداقيتك فوراً",
+      "body": "تصدير HTML عبر مكتبات Canvas الافتراضية يفصل الحروف العربية ويعكس الأرقام. استخدام متصفح Chromium الحقيقي يضمن تشكيلاً عربياً صافياً 100%."
+    },
+    {
+      "type": "worked_formula",
+      "name": "formula-specs",
+      "headline": "معادلة الشريحة المحكومة",
+      "rows": [
+        { "op": "+", "text": "هوامش أمان ثابتة", "val": "60px" },
+        { "op": "+", "text": "نسبة تباين محكومة", "val": "4.5:1" },
+        { "op": "+", "text": "أبعاد مثالية للنشر", "val": "1080×1350" }
+      ],
+      "result": "صور PNG صافية + ملف PDF أصلي للينكدإن"
+    },
+    {
+      "type": "before_after",
+      "name": "before-after-rtl",
+      "headline": "الفرق بين العشوائية والنظام",
+      "before_label": "تصدير غير مضبوط",
+      "before_text": "تداخل بين النصوص والأيقونات، تباين ضعيف، وأرقام إنجليزية مقلوبة وسط الجملة العربية.",
+      "after_label": "هندسة RTL دقيقة",
+      "after_text": "خطوط Cairo و IBM Plex مع عزل ذكي للأرقام والنسب وفحص تلقائي قبل حفظ الملفات."
+    },
+    {
+      "type": "checklist",
+      "name": "rtl-checklist",
+      "headline": "فحص سريع قبل النشر",
+      "items": [
+        { "ok": true, "text": "نوّع قالب العرض في كل شريحة لمنع الملل" },
+        { "ok": true, "text": "استخدم سهم اسحب ← باتجاه القراءة العربي" },
+        { "ok": false, "text": "تكديس أكثر من 35 كلمة داخل الشريحة الواحدة" }
+      ]
+    },
+    {
+      "type": "cta_close",
+      "name": "cta-github",
+      "kicker": "مفتوح المصدر MIT",
+      "headline": "جرّب الأداة مجاناً الآن",
+      "body": "متوافقة مع Claude Code و Codex و Cursor و Antigravity.",
+      "cta": "github.com/ahmed-sysy"
+    }
+  ]
+}

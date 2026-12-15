@@ -1,0 +1,115 @@
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+from scripts.render import (
+    RATIO_MAP,
+    REPO_DIR,
+    build_deck_html,
+    contrast_ratio,
+    format_bidi_text,
+    hex_to_rgb,
+    load_themes,
+    validate_spec,
+)
+
+
+class CarouselEngineTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.themes = load_themes()
+
+    def test_contrast_ratio_math(self) -> None:
+        self.assertEqual(contrast_ratio((0, 0, 0), (255, 255, 255)), 21.0)
+        self.assertEqual(contrast_ratio((255, 255, 255), (255, 255, 255)), 1.0)
+        self.assertGreaterEqual(contrast_ratio(hex_to_rgb("#0F172A"), hex_to_rgb("#FBF7F0")), 15.0)
+
+    def test_all_bundled_themes_pass_wcag_aa(self) -> None:
+        self.assertGreaterEqual(len(self.themes), 5)
+        for theme_name, theme in self.themes.items():
+            for entry in theme["palette_cycle"]:
+                bg = hex_to_rgb(entry["bg"])
+                ink = hex_to_rgb(entry["ink"])
+                muted = hex_to_rgb(entry["muted"])
+                card_bg = hex_to_rgb(entry["card_bg"])
+                card_ink = hex_to_rgb(entry["card_ink"])
+                accent = hex_to_rgb(entry["accent"])
+
+                self.assertGreaterEqual(
+                    contrast_ratio(ink, bg),
+                    4.5,
+                    f"{theme_name}/{entry['name']} ink/bg contrast failed",
+                )
+                self.assertGreaterEqual(
+                    contrast_ratio(muted, bg),
+                    4.5,
+                    f"{theme_name}/{entry['name']} muted/bg contrast failed",
+                )
+                self.assertGreaterEqual(
+                    contrast_ratio(card_ink, card_bg),
+                    4.5,
+                    f"{theme_name}/{entry['name']} card_ink/card_bg contrast failed",
+                )
+                self.assertGreaterEqual(
+                    contrast_ratio(accent, card_bg),
+                    4.5,
+                    f"{theme_name}/{entry['name']} accent/card_bg contrast failed",
+                )
+
+    def test_bidi_isolation_and_html_escaping(self) -> None:
+        rtl_out = format_bidi_text("مقاس 4:5 وتباين 4.5:1 بسعر $99 & v1.0 @ahmed", is_rtl=True)
+        self.assertIn('<span dir="ltr" class="bidi-ltr">4:5</span>', rtl_out)
+        self.assertIn('<span dir="ltr" class="bidi-ltr">4.5:1</span>', rtl_out)
+        self.assertIn('<span dir="ltr" class="bidi-ltr">$99</span>', rtl_out)
+        self.assertIn('<span dir="ltr" class="bidi-ltr">v1.0</span>', rtl_out)
+        self.assertIn('<span dir="ltr" class="bidi-ltr">@ahmed</span>', rtl_out)
+        self.assertIn("&amp;", rtl_out)
+
+        ltr_out = format_bidi_text("Ratio 4:5 & <tag>", is_rtl=False)
+        self.assertNotIn("bidi-ltr", ltr_out)
+        self.assertIn("&lt;tag&gt;", ltr_out)
+
+    def test_all_archetypes_and_ratios_build_html(self) -> None:
+        slides = [
+            {"type": "hero_hook", "headline": "Hook", "big_figure": "5", "kicker": "NEW"},
+            {"type": "giant_stat", "headline": "Stat", "stat": "92%", "stat_label": "Pass"},
+            {"type": "myth_vs_reality", "headline": "Reality", "myth": "Myth", "body": "Truth"},
+            {
+                "type": "worked_formula",
+                "headline": "Formula",
+                "rows": [{"op": "+", "text": "Step", "val": "10"}],
+                "result": "Done",
+            },
+            {"type": "checklist", "headline": "Check", "items": [{"ok": True, "text": "Yes"}, {"ok": False, "text": "No"}]},
+            {"type": "before_after", "headline": "BA", "before_text": "Old", "after_text": "New"},
+            {"type": "quote_card", "quote": "Ship deterministic code.", "speaker": "Engineer"},
+            {"type": "cta_close", "headline": "Try It", "cta": "Star Repo"},
+        ]
+        for ratio, (exp_w, exp_h) in RATIO_MAP.items():
+            spec = {"title": "Test", "theme": "obsidian-editorial", "ratio": ratio, "slides": slides}
+            self.assertEqual(validate_spec(spec, self.themes), [])
+            html_doc, w, h = build_deck_html(spec, self.themes, REPO_DIR)
+            self.assertEqual((w, h), (exp_w, exp_h))
+            self.assertIn('class="slide ', html_doc)
+            self.assertIn("arch-hero", html_doc)
+            self.assertIn("arch-cta", html_doc)
+
+    def test_example_specs_validate_cli(self) -> None:
+        for example_name in ("en-ai-agents-carousel.json", "ar-rtl-showcase.json"):
+            example_path = REPO_DIR / "examples" / example_name
+            spec = json.loads(example_path.read_text(encoding="utf-8"))
+            self.assertEqual(validate_spec(spec, self.themes), [])
+            proc = subprocess.run(
+                [sys.executable, str(REPO_DIR / "scripts" / "render.py"), "--spec", str(example_path), "--validate-only"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn("SPEC VALID", proc.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

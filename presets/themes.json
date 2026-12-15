@@ -1,0 +1,257 @@
+{
+  "obsidian-editorial": {
+    "description": "High-contrast dark grid aesthetic with electric amber highlight slides.",
+    "card_style": "obsidian-grid",
+    "default_dir": "ltr",
+    "fonts": {
+      "ltr": {
+        "google_href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap",
+        "display": "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+        "body": "'Inter', system-ui, sans-serif",
+        "mono": "'JetBrains Mono', ui-monospace, monospace"
+      },
+      "rtl": {
+        "google_href": "https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@600;700&display=swap",
+        "display": "'Cairo', 'IBM Plex Sans Arabic', Tahoma, sans-serif",
+        "body": "'IBM Plex Sans Arabic', 'Cairo', Tahoma, sans-serif",
+        "mono": "'JetBrains Mono', ui-monospace, monospace"
+      }
+    },
+    "palette_cycle": [
+      {
+        "name": "deep-obsidian",
+        "bg": "#0B0F17",
+        "ink": "#F8FAFC",
+        "muted": "#CBD5E1",
+        "accent": "#38BDF8",
+        "card_bg": "#161E2E",
+        "card_ink": "#F8FAFC",
+        "border": "#334155"
+      },
+      {
+        "name": "slate-charcoal",
+        "bg": "#111827",
+        "ink": "#F9FAFB",
+        "muted": "#D1D5DB",
+        "accent": "#F59E0B",
+        "card_bg": "#1F2937",
+        "card_ink": "#F9FAFB",
+        "border": "#4B5563"
+      },
+      {
+        "name": "electric-amber",
+        "bg": "#F5B700",
+        "ink": "#0F172A",
+        "muted": "#1E293B",
+        "accent": "#0F172A",
+        "card_bg": "#FFFFFF",
+        "card_ink": "#0F172A",
+        "border": "#0F172A"
+      }
+    ]
+  },
+  "warm-editorial": {
+    "description": "Print-inspired warm cream paper with bold ink contrast and burnt-orange accents.",
+    "card_style": "neo-editorial",
+    "default_dir": "ltr",
+    "fonts": {
+      "ltr": {
+        "google_href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap",
+        "display": "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+        "body": "'Inter', system-ui, sans-serif",
+        "mono": "'JetBrains Mono', ui-monospace, monospace"
+      },
+      "rtl": {
+        "google_href": "https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@600;700&display=swap",
+        "display": "'Cairo', 'IBM Plex Sans Arabic', Tahoma, sans-serif",
+        "body": "'IBM Plex Sans Arabic', 'Cairo', Tahoma, sans-serif",
+        "mono": "'JetBrains Mono', ui-monospace, monospace"
+      }
+    },
+    "palette_cycle": [
+      {
+        "name": "warm-paper",
+        "bg": "#FBF7F0",
+        "ink": "#0F172A",
+        "muted": "#334155",
+        "accent": "#C2410C",
+        "card_bg": "#FFFFFF",
+        "card_ink": "#0F172A",
+        "border": "#0F172A"
+      },
+      {
+        "name": "deep-ink",
+        "bg": "#0F172A",
+        "ink": "#F8FAFC",
+        "muted": "#CBD5E1",
+        "accent": "#FBBF24",
+        "card_bg": "#1E293B",
+        "card_ink": "#F8FAFC",
+        "border": "#475569"
+      },
+      {
+        "name": "soft-sand",
+        "bg": "#F3EDE2",
+        "ink": "#111827",
+        "muted": "#374151",
+        "accent": "#B45309",
+        "card_bg": "#FFFFFF",
+        "card_ink": "#111827",
+        "border": "#111827"
+      }
+    ]
+  },
+  "cobalt-brief": {
+    "description": "Sharp B2B & AI SaaS palette pairing deep cobalt navy with crisp ice-white cards.",
+    "card_style": "neo-editorial",
+    "default_dir": "ltr",
+    "fonts": {
+      "ltr": {
+        "google_href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap",
+        "display": "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+        "body": "'Inter', system-ui, sans-serif",
+        "mono": "'JetBrains Mono', ui-monospace, monospace"
+      },
+      "rtl": {
+        "google_href": "https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@600;700&display=swap",
+        "display": "'Cairo', 'IBM Plex Sans Arabic', Tahoma, sans-serif",
+        "body": "'IBM Plex Sans Arabic', 'Cairo', Tahoma, sans-serif",
+        "mono": "'JetBrains Mono', ui-monospace, monospace"
+      }
+    },
+    "palette_cycle": [
+      {
+        "name": "cobalt-deep",
+        "bg": "#0A2540",
+        "ink": "#F8FAFC",
+        "muted": "#CBD5E1",
+        "accent": "#38BDF8",
+        "card_bg": "#133657",
+        "card_ink": "#F8FAFC",
+        "border": "#3B82F6"
+      },
+      {
+        "name": "ice-white",
+        "bg": "#F8FAFC",
+        "ink": "#0F172A",
+        "muted": "#334155",
+        "accent": "#1D4ED8",
+        "card_bg": "#FFFFFF",
+        "card_ink": "#0F172A",
+        "border": "#0F172A"
+      },
+      {
+        "name": "royal-blue",
+        "bg": "#1E3A8A",
+        "ink": "#FFFFFF",
+        "muted": "#E2E8F0",
+        "accent": "#FDE047",
+        "card_bg": "#172554",
+        "card_ink": "#FFFFFF",
+        "border": "#60A5FA"
+      }
+    ]
+  },
+  "sage-studio": {
+    "description": "Calm editorial forest-green and mint-cream deck for strategy and frameworks.",
+    "card_style": "neo-editorial",
+    "default_dir": "ltr",
+    "fonts": {
+      "ltr": {
+        "google_href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap",
+        "display": "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+        "body": "'Inter', system-ui, sans-serif",
+        "mono": "'JetBrains Mono', ui-monospace, monospace"
+      },
+      "rtl": {
+        "google_href": "https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@600;700&display=swap",
+        "display": "'Cairo', 'IBM Plex Sans Arabic', Tahoma, sans-serif",
+        "body": "'IBM Plex Sans Arabic', 'Cairo', Tahoma, sans-serif",
+        "mono": "'JetBrains Mono', ui-monospace, monospace"
+      }
+    },
+    "palette_cycle": [
+      {
+        "name": "forest-ink",
+        "bg": "#0F2922",
+        "ink": "#F4FBF8",
+        "muted": "#C6E3DA",
+        "accent": "#34D399",
+        "card_bg": "#163B31",
+        "card_ink": "#F4FBF8",
+        "border": "#34D399"
+      },
+      {
+        "name": "mint-cream",
+        "bg": "#F2F8F5",
+        "ink": "#0F2922",
+        "muted": "#26463D",
+        "accent": "#047857",
+        "card_bg": "#FFFFFF",
+        "card_ink": "#0F2922",
+        "border": "#0F2922"
+      },
+      {
+        "name": "warm-ivory",
+        "bg": "#FAF8F2",
+        "ink": "#14281D",
+        "muted": "#2D4739",
+        "accent": "#065F46",
+        "card_bg": "#FFFFFF",
+        "card_ink": "#14281D",
+        "border": "#14281D"
+      }
+    ]
+  },
+  "cyber-minimal": {
+    "description": "High-impact monochrome dark and acid-lime aesthetic for developer and AI tools.",
+    "card_style": "obsidian-grid",
+    "default_dir": "ltr",
+    "fonts": {
+      "ltr": {
+        "google_href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap",
+        "display": "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+        "body": "'Inter', system-ui, sans-serif",
+        "mono": "'JetBrains Mono', ui-monospace, monospace"
+      },
+      "rtl": {
+        "google_href": "https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@600;700&display=swap",
+        "display": "'Cairo', 'IBM Plex Sans Arabic', Tahoma, sans-serif",
+        "body": "'IBM Plex Sans Arabic', 'Cairo', Tahoma, sans-serif",
+        "mono": "'JetBrains Mono', ui-monospace, monospace"
+      }
+    },
+    "palette_cycle": [
+      {
+        "name": "pitch-black",
+        "bg": "#09090B",
+        "ink": "#FAFAFA",
+        "muted": "#D4D4D8",
+        "accent": "#A3E635",
+        "card_bg": "#18181B",
+        "card_ink": "#FAFAFA",
+        "border": "#3F3F46"
+      },
+      {
+        "name": "acid-lime",
+        "bg": "#BEF264",
+        "ink": "#09090B",
+        "muted": "#18181B",
+        "accent": "#09090B",
+        "card_bg": "#FFFFFF",
+        "card_ink": "#09090B",
+        "border": "#09090B"
+      },
+      {
+        "name": "clean-zinc",
+        "bg": "#F4F4F5",
+        "ink": "#09090B",
+        "muted": "#3F3F46",
+        "accent": "#3F6212",
+        "card_bg": "#FFFFFF",
+        "card_ink": "#09090B",
+        "border": "#09090B"
+      }
+    ]
+  }
+}
