@@ -159,7 +159,7 @@ def format_bidi_text(text: str, is_rtl: bool) -> str:
     if not is_rtl:
         return escaped
     return re.sub(
-        r"((?:https?://)?[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z][A-Za-z0-9]{1,12}(?:/[A-Za-z0-9._\-]+)*|\d+(?:\.\d+)?[x×](?:[–\-]\d+(?:\.\d+)?[x×])?[+]?|(?<![A-Za-z0-9._\-])/[A-Za-z0-9][A-Za-z0-9_-]*|(?<![A-Za-z0-9])\.[a-zA-Z]{2,5}\b|\d+(?:\.\d+)?:\d+(?:\.\d+)?|[+\-]\d+(?:[.,]\d+)?(?:\s*(?:LUFS|dB|%|px|ms))?|\$\d[\d.,]*|v\d+(?:\.\d+)?|@[A-Za-z0-9_.]+)",
+        r"((?:https?://)?[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z][A-Za-z0-9]{1,12}(?:/[A-Za-z0-9._\-]+)*|v\d+(?:\.\d+)+|--[A-Za-z][A-Za-z0-9\-]*|\d+(?:\.\d+)?[x×](?:[–\-]\d+(?:\.\d+)?[x×])?[+]?|(?<![A-Za-z0-9._\-])/[A-Za-z0-9][A-Za-z0-9_-]*|(?<![A-Za-z0-9])\.[a-zA-Z]{2,5}\b|\d+(?:\.\d+)?:\d+(?:\.\d+)?|\d+(?:\.\d+)?%|[+\-]\d+(?:[.,]\d+)?(?:\s*(?:LUFS|dB|%|px|ms))?|\$\d[\d.,]*|@[A-Za-z0-9_.]+)",
         r'<span dir="ltr" class="bidi-ltr">\1</span>',
         escaped,
     )

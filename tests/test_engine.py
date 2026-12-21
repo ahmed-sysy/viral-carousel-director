@@ -81,8 +81,11 @@ class CarouselEngineTests(unittest.TestCase):
         self.assertIn('<span dir="ltr" class="bidi-ltr">channel-context.md</span>', rtl_out)
         self.assertIn('<span dir="ltr" class="bidi-ltr">.srt</span>', rtl_out)
         self.assertIn('<span dir="ltr" class="bidi-ltr">github.com/ahmed-sysy</span>', rtl_out)
-        # Ensure plain version token still isolates cleanly
-        self.assertIn('<span dir="ltr" class="bidi-ltr">v1.2</span>', format_bidi_text("إصدار v1.2", is_rtl=True))
+        # Ensure multi-part semver & CLI flags & % stay intact
+        self.assertIn('<span dir="ltr" class="bidi-ltr">v1.2.0</span>', format_bidi_text("إصدار v1.2.0", is_rtl=True))
+        self.assertIn('<span dir="ltr" class="bidi-ltr">--goal</span>', format_bidi_text("استخدم --goal و--inspo", is_rtl=True))
+        self.assertIn('<span dir="ltr" class="bidi-ltr">--inspo</span>', format_bidi_text("استخدم --goal و--inspo", is_rtl=True))
+        self.assertIn('<span dir="ltr" class="bidi-ltr">100%</span>', format_bidi_text("سليم 100%", is_rtl=True))
 
     def test_v12_textures_scrims_cover_options_and_lightbox(self) -> None:
         spec = {
