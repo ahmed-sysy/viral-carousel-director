@@ -149,13 +149,17 @@ def file_to_data_uri(path_str: str, base_dir: Path | None = None) -> str:
     return f"data:{mime};base64,{b64}"
 
 
+VALID_TEXTURES = {"auto", "none", "soft_dots", "grid", "fine_lines", "film_grain", "paper"}
+VALID_SCRIMS = {"none", "top", "bottom", "both", "radial"}
+
+
 def format_bidi_text(text: str, is_rtl: bool) -> str:
-    """Escape HTML and isolate ratios, signed specs, currencies, dimensions, versions, and handles in LTR spans when RTL."""
+    """Escape HTML and isolate ratios, multipliers, slash commands, filenames, specs, currencies, versions, and handles in LTR spans when RTL."""
     escaped = html_lib.escape(str(text)).replace("\n", "<br>")
     if not is_rtl:
         return escaped
     return re.sub(
-        r"(\d+(?:\.\d+)?:\d+(?:\.\d+)?|[+\-]\d+(?:[.,]\d+)?(?:\s*(?:LUFS|dB|%|px|ms))?|\$\d[\d.,]*|\d+[x×]\d+|v\d+(?:\.\d+)?|@[A-Za-z0-9_.]+)",
+        r"((?:https?://)?[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z][A-Za-z0-9]{1,12}(?:/[A-Za-z0-9._\-]+)*|\d+(?:\.\d+)?[x×](?:[–\-]\d+(?:\.\d+)?[x×])?[+]?|(?<![A-Za-z0-9._\-])/[A-Za-z0-9][A-Za-z0-9_-]*|(?<![A-Za-z0-9])\.[a-zA-Z]{2,5}\b|\d+(?:\.\d+)?:\d+(?:\.\d+)?|[+\-]\d+(?:[.,]\d+)?(?:\s*(?:LUFS|dB|%|px|ms))?|\$\d[\d.,]*|v\d+(?:\.\d+)?|@[A-Za-z0-9_.]+)",
         r'<span dir="ltr" class="bidi-ltr">\1</span>',
         escaped,
     )
@@ -300,6 +304,35 @@ def validate_spec(spec: dict[str, Any], themes: dict[str, Any]) -> list[str]:
         except ValueError as exc:
             errors.append(f"Slide {i + 1}: {exc}")
 
+        tex = sl.get("texture")
+        if tex is not None and tex not in VALID_TEXTURES:
+            errors.append(f"Slide {i + 1}: unknown texture {tex!r}. Choose from: {', '.join(sorted(VALID_TEXTURES))}")
+        scrim = sl.get("overlay_scrim")
+        if scrim is not None and scrim not in VALID_SCRIMS:
+            errors.append(f"Slide {i + 1}: unknown overlay_scrim {scrim!r}. Choose from: {', '.join(sorted(VALID_SCRIMS))}")
+
+    deck_tex = spec.get("texture")
+    if deck_tex is not None and deck_tex not in VALID_TEXTURES:
+        errors.append(f"Unknown deck texture {deck_tex!r}. Choose from: {', '.join(sorted(VALID_TEXTURES))}")
+
+    cover_opts = spec.get("cover_options")
+    if cover_opts is not None:
+        if not isinstance(cover_opts, list):
+            errors.append("'cover_options' must be an array of slide objects.")
+        else:
+            for ci, csl in enumerate(cover_opts):
+                if not isinstance(csl, dict):
+                    errors.append(f"Cover option {ci + 1}: must be an object.")
+                    continue
+                if not csl.get("headline") and not csl.get("quote"):
+                    errors.append(f"Cover option {ci + 1}: missing 'headline' (or 'quote').")
+                ctex = csl.get("texture")
+                if ctex is not None and ctex not in VALID_TEXTURES:
+                    errors.append(f"Cover option {ci + 1}: unknown texture {ctex!r}.")
+                cscrim = csl.get("overlay_scrim")
+                if cscrim is not None and cscrim not in VALID_SCRIMS:
+                    errors.append(f"Cover option {ci + 1}: unknown overlay_scrim {cscrim!r}.")
+
     return errors
 
 
@@ -384,12 +417,17 @@ def render_slide_inner(
     """
 
     bg_layer = ""
+    scrim_layer = ""
     corner_layer = ""
     split_side = None
     split_visual = ""
     if visual_html and img_mode in ("full_bleed", "top_third_flat"):
         bg_layer = f'<div class="bg-visual-layer mode-{img_mode}">{visual_html}</div>'
         visual_html = ""
+        scrim = slide.get("overlay_scrim", "none")
+        if scrim in ("top", "bottom", "both", "radial"):
+            scrim_rgb = "11,14,20" if is_dark_hex(pal["bg"]) else "250,246,238"
+            scrim_layer = f'<div class="overlay-scrim scrim-{scrim}" style="--scrim-rgb:{scrim_rgb};"></div>'
     elif visual_html and img_mode in ("split_left", "split_right"):
         split_side = img_mode
         split_visual = visual_html
@@ -596,7 +634,16 @@ def render_slide_inner(
 
     slide_name = slugify_slide_name(slide.get("name", stype), f"slide-{idx + 1}")
     ratio_cls = "ratio-" + spec.get("ratio", "4:5").replace(":", "x")
-    extra_cls = (" has-corner" if corner_layer else "") + (" is-light-ground" if not is_dark_hex(pal["bg"]) else "")
+    texture = slide.get("texture", spec.get("texture", "auto"))
+    if texture not in VALID_TEXTURES:
+        texture = "auto"
+    tex_cls = f" tex-{texture}" if texture != "auto" else ""
+    extra_cls = (
+        (" has-corner" if corner_layer else "")
+        + (" has-top-flat" if (bg_layer and img_mode == "top_third_flat") else "")
+        + (" is-light-ground" if not is_dark_hex(pal["bg"]) else "")
+        + tex_cls
+    )
     style_vars = (
         f"--s-bg:{pal['bg']};--s-ink:{pal['ink']};--s-muted:{pal['muted']};"
         f"--s-accent:{pal['accent']};--s-card-bg:{pal['card_bg']};"
@@ -605,10 +652,12 @@ def render_slide_inner(
         f"--chk-no:{'#FB7185' if is_dark_hex(pal['card_bg']) else '#B91C1C'};"
         f"--bg-offset-y:{int(slide.get('bg_offset_y', 0))}px;"
     )
+    slide_cls = "cover-option-slide" if slide.get("_is_cover_option") else "slide"
     return f"""
-      <div class="slide style-{theme.get('card_style', 'neo-editorial')} {ratio_cls}{extra_cls}" data-name="{slide_name}" style="{style_vars}">
+      <div class="{slide_cls} style-{theme.get('card_style', 'neo-editorial')} {ratio_cls}{extra_cls}" data-name="{slide_name}" style="{style_vars}">
         {progress_bar}
         {bg_layer}
+        {scrim_layer}
         {corner_layer}
         <div class="slide-safe">
           {top_bar}
@@ -645,12 +694,51 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
         pal = resolve_slide_palette(sl, i, theme)
         inner = render_slide_inner(sl, i, total, theme, pal, spec, base_dir)
         cap = html_lib.escape(f"{i + 1}. {sl.get('type', 'slide')} — {sl.get('headline', '')[:44]}")
+        model_used = sl.get("model_used", "")
+        model_badge = f'<span class="cap-model" dir="ltr">{html_lib.escape(str(model_used))}</span>' if model_used else ""
         slide_figs.append(
-            f'<figure class="board-fig"><div class="cell">{inner}</div><figcaption class="cap">{cap}</figcaption></figure>'
+            f'<figure class="board-fig" data-lb-idx="{i}">'
+            f'<div class="cell" role="button" tabindex="0" title="Click to preview fullscreen">{inner}</div>'
+            f'<figcaption class="cap"><span class="cap-title">{cap}</span>{model_badge}</figcaption>'
+            f'</figure>'
         )
+
+    cover_options = spec.get("cover_options", []) or []
+    cover_section_html = ""
+    if cover_options:
+        cov_figs = []
+        for ci, csl in enumerate(cover_options):
+            c_copy = dict(csl)
+            c_copy["_is_cover_option"] = True
+            c_copy.setdefault("type", "hero_hook")
+            c_copy.setdefault("name", f"cover-opt-{ci + 1}")
+            pal = resolve_slide_palette(c_copy, ci, theme)
+            inner = render_slide_inner(c_copy, 0, max(total, 2), theme, pal, spec, base_dir)
+            label = c_copy.get("option_label") or f"Option {chr(65 + ci)}"
+            cap = html_lib.escape(f"{label} — {c_copy.get('headline', '')[:44]}")
+            model_used = c_copy.get("model_used", "")
+            model_badge = f'<span class="cap-model" dir="ltr">{html_lib.escape(str(model_used))}</span>' if model_used else ""
+            cov_figs.append(
+                f'<figure class="board-fig cover-opt-fig" data-lb-idx="{total + ci}">'
+                f'<div class="cell" role="button" tabindex="0" title="Click to compare fullscreen">{inner}</div>'
+                f'<figcaption class="cap"><span class="cap-title">{cap}</span>{model_badge}</figcaption>'
+                f'</figure>'
+            )
+        cover_section_html = f"""
+  <section class="cover-options-section">
+    <div class="cover-options-head">
+      <h2>Slide 1 Cover Options ({len(cover_options)}) — Mix &amp; Match Lab</h2>
+      <p>Click any cover to inspect fullscreen ({'← Next / → Prev' if is_rtl else '→ Next / ← Prev'}, Esc to close). Excluded from LinkedIn PDF.</p>
+    </div>
+    <div class="board cover-options-board">
+      {"".join(cov_figs)}
+    </div>
+  </section>
+        """
 
     google_href = fonts.get("google_href", "")
     font_link = f'<link rel="stylesheet" href="{google_href}">' if google_href else ""
+    goal_line = f' · Goal: <span dir="auto">{html_lib.escape(str(spec["target_feeling"]))}</span>' if spec.get("target_feeling") else ""
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="{lang}" dir="{'rtl' if is_rtl else 'ltr'}">
@@ -685,7 +773,7 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     gap: 16px;
   }}
   .board-header h1 {{ margin: 0 0 6px; font-family: var(--font-display); font-size: 24px; }}
-  .board-header p {{ margin: 0; color: #94A3B8; font-size: 14px; }}
+  .board-header p {{ margin: 0; color: #94A3B8; font-size: 14px; direction: ltr; text-align: {'right' if is_rtl else 'left'}; }}
   .board-toolbar {{ display: flex; gap: 12px; align-items: center; }}
   .print-pdf-btn {{
     appearance: none;
@@ -709,12 +797,109 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     position: relative;
     border-radius: 6px;
     box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+    cursor: zoom-in;
+    transition: transform 140ms ease, box-shadow 140ms ease;
   }}
-  .cell .slide {{ transform: scale(var(--scale)); transform-origin: {'top right' if is_rtl else 'top left'}; }}
-  .cap {{ font-size: 13px; color: #CBD5E1; margin-top: 8px; max-width: calc(var(--w) * var(--scale)); }}
+  .cell:hover {{
+    transform: translateY(-3px);
+    box-shadow: 0 18px 36px rgba(0,0,0,0.58);
+  }}
+  .cell .slide, .cell .cover-option-slide {{ transform: scale(var(--scale)); transform-origin: {'top right' if is_rtl else 'top left'}; }}
+  .cap {{
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    color: #CBD5E1;
+    margin-top: 8px;
+    max-width: calc(var(--w) * var(--scale));
+  }}
+  .cap-model {{
+    align-self: flex-start;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #1E293B;
+    color: #FACC15;
+    border: 1px solid #334155;
+  }}
+  .cover-options-section {{
+    margin-top: 40px;
+    padding-top: 28px;
+    border-top: 1px solid #263043;
+  }}
+  .cover-options-head h2 {{ margin: 0 0 6px; font-family: var(--font-display); font-size: 20px; color: #FACC15; direction: ltr; text-align: {'right' if is_rtl else 'left'}; }}
+  .cover-options-head p {{ margin: 0 0 18px; color: #94A3B8; font-size: 13px; direction: ltr; text-align: {'right' if is_rtl else 'left'}; }}
+
+  /* Fullscreen Interactive Lightbox (Preview Only) */
+  .lb-backdrop {{
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 9, 15, 0.94);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 88px;
+    flex-direction: column;
+    gap: 14px;
+  }}
+  .lb-backdrop.is-open {{ display: flex; }}
+  .lb-stage {{
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+    flex-shrink: 0;
+  }}
+  .lb-stage .slide, .lb-stage .cover-option-slide {{
+    transform-origin: {'top right' if is_rtl else 'top left'};
+  }}
+  .lb-meta {{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #E2E8F0;
+    font-size: 14px;
+    direction: ltr;
+  }}
+  .lb-btn {{
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 52px;
+    height: 52px;
+    border-radius: 999px;
+    border: 1px solid #475569;
+    background: rgba(15, 23, 42, 0.9);
+    color: #F8FAFC;
+    font-size: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }}
+  .lb-btn:hover {{ background: #FACC15; color: #0F172A; border-color: #FACC15; }}
+  .lb-prev {{ left: 20px; }}
+  .lb-next {{ right: 20px; }}
+  .lb-close {{
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid #475569;
+    background: rgba(15, 23, 42, 0.9);
+    color: #F8FAFC;
+    font-size: 20px;
+    cursor: pointer;
+  }}
+  .lb-close:hover {{ background: #B91C1C; border-color: #B91C1C; }}
 
   /* === SLIDE CORE === */
-  .slide {{
+  .slide, .cover-option-slide {{
     width: var(--w);
     height: var(--h);
     position: relative;
@@ -725,7 +910,7 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     letter-spacing: 0;
     direction: {'rtl' if is_rtl else 'ltr'};
   }}
-  .slide::before {{
+  .slide::before, .cover-option-slide::before {{
     content: "";
     position: absolute;
     width: 680px;
@@ -738,15 +923,77 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     pointer-events: none;
     z-index: 0;
   }}
-  .slide.style-obsidian-grid {{
+  .slide.style-obsidian-grid, .cover-option-slide.style-obsidian-grid {{
     background-image:
       linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
       linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
     background-size: 48px 48px;
   }}
-  .slide.style-neo-editorial {{
+  .slide.style-neo-editorial, .cover-option-slide.style-neo-editorial {{
     background-image: radial-gradient(rgba(15,23,42,0.06) 1.2px, transparent 1.2px);
     background-size: 28px 28px;
+  }}
+  /* Explicit Surface Textures */
+  .tex-none {{ background-image: none !important; }}
+  .tex-soft_dots {{
+    background-image: radial-gradient(rgba(15,23,42,0.075) 1.3px, transparent 1.3px) !important;
+    background-size: 28px 28px !important;
+  }}
+  .tex-grid {{
+    background-image:
+      linear-gradient(rgba(128,128,128,0.075) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(128,128,128,0.075) 1px, transparent 1px) !important;
+    background-size: 48px 48px !important;
+  }}
+  .tex-fine_lines {{
+    background-image: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 35px,
+      rgba(128,128,128,0.06) 35px,
+      rgba(128,128,128,0.06) 36px
+    ) !important;
+  }}
+  .tex-film_grain, .tex-paper {{ background-image: none !important; }}
+  .tex-film_grain::after, .tex-paper::after {{
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+  }}
+  .tex-film_grain::after {{
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+    opacity: 0.055;
+    mix-blend-mode: screen;
+  }}
+  .is-light-ground.tex-film_grain::after {{
+    opacity: 0.07;
+    mix-blend-mode: multiply;
+  }}
+  .tex-paper::after {{
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 320 320' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045 0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='0.85'/%3E%3C/svg%3E");
+    opacity: 0.065;
+    mix-blend-mode: multiply;
+  }}
+  /* Feathered gradient scrim for readable text over full-bleed photos */
+  .overlay-scrim {{
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }}
+  .overlay-scrim.scrim-top {{
+    background: linear-gradient(to bottom, rgba(var(--scrim-rgb), 0.92) 0%, rgba(var(--scrim-rgb), 0.62) 38%, rgba(var(--scrim-rgb), 0) 68%);
+  }}
+  .overlay-scrim.scrim-bottom {{
+    background: linear-gradient(to top, rgba(var(--scrim-rgb), 0.92) 0%, rgba(var(--scrim-rgb), 0.62) 38%, rgba(var(--scrim-rgb), 0) 68%);
+  }}
+  .overlay-scrim.scrim-both {{
+    background: linear-gradient(to bottom, rgba(var(--scrim-rgb), 0.88) 0%, rgba(var(--scrim-rgb), 0.18) 42%, rgba(var(--scrim-rgb), 0.18) 62%, rgba(var(--scrim-rgb), 0.9) 100%);
+  }}
+  .overlay-scrim.scrim-radial {{
+    background: radial-gradient(circle at center, rgba(var(--scrim-rgb), 0.78) 0%, rgba(var(--scrim-rgb), 0.25) 68%, rgba(var(--scrim-rgb), 0.82) 100%);
   }}
   .slide-progress-track {{
     position: absolute;
@@ -804,6 +1051,7 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     position: absolute;
     inset: 0;
     z-index: 1;
+    overflow: hidden;
     pointer-events: none;
   }}
   .bg-visual-layer.mode-top_third_flat {{
@@ -934,6 +1182,34 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
 
   /* Hero & Visual Stages */
   .arch-hero {{ justify-content: space-between; gap: 20px; }}
+  .slide.has-top-flat .slide-main,
+  .cover-option-slide.has-top-flat .slide-main {{
+    justify-content: flex-start;
+    padding-top: 16px;
+  }}
+  .slide.has-top-flat .arch-hero,
+  .cover-option-slide.has-top-flat .arch-hero {{
+    justify-content: flex-start;
+  }}
+  .slide.has-top-flat .hero-copy-block,
+  .cover-option-slide.has-top-flat .hero-copy-block {{
+    gap: 12px;
+  }}
+  .slide.has-top-flat .hero-big-figure,
+  .cover-option-slide.has-top-flat .hero-big-figure {{
+    font-size: 108px;
+    line-height: 1.05;
+  }}
+  .slide.has-top-flat .hero-h1,
+  .cover-option-slide.has-top-flat .hero-h1 {{
+    font-size: 66px;
+    line-height: 1.12;
+  }}
+  .slide.has-top-flat .hero-sub,
+  .cover-option-slide.has-top-flat .hero-sub {{
+    font-size: 31px;
+    line-height: 1.35;
+  }}
   .hero-copy-block {{ display: flex; flex-direction: column; gap: 14px; }}
   .hero-visual-stage {{
     flex: 1;
@@ -1028,6 +1304,14 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     object-position: center center;
     border: 0;
     box-shadow: none;
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 10%, #000 88%, transparent 100%),
+      linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 10%, #000 88%, transparent 100%),
+      linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    mask-composite: intersect;
   }}
   .split-copy .slide-h2 {{ font-size: 50px; line-height: 1.16; }}
   .split-copy .ba-box {{ padding: 22px 26px; }}
@@ -1279,7 +1563,7 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
   @media print {{
     @page {{ size: {width}px {height}px; margin: 0; }}
     body {{ margin: 0; padding: 0; background: none; }}
-    .board-header, .board-toolbar, .cap {{ display: none !important; }}
+    .board-header, .board-toolbar, .cap, .cover-options-section, .lb-backdrop {{ display: none !important; }}
     .board {{ display: block; gap: 0; }}
     .board-fig {{ margin: 0; page-break-after: always; break-after: page; }}
     .board-fig:last-child {{ page-break-after: auto; break-after: auto; }}
@@ -1288,6 +1572,7 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
       height: {height}px !important;
       border-radius: 0 !important;
       box-shadow: none !important;
+      transform: none !important;
     }}
     .cell .slide {{ transform: none !important; }}
   }}
@@ -1297,7 +1582,7 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
   <div class="board-header">
     <div>
       <h1>{title}</h1>
-      <p>{total} slides · {width}×{height} · Theme: {html_lib.escape(theme_key)}</p>
+      <p>{total} slides · {width}×{height} · Theme: {html_lib.escape(theme_key)}{goal_line} · Click any slide for fullscreen</p>
     </div>
     <div class="board-toolbar">
       <button type="button" class="print-pdf-btn" onclick="window.print()">Export LinkedIn PDF (Print)</button>
@@ -1306,6 +1591,91 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
   <div class="board">
     {"".join(slide_figs)}
   </div>
+  {cover_section_html}
+  <div class="lb-backdrop" id="lbBackdrop" role="dialog" aria-modal="true" aria-label="Fullscreen slide preview">
+    <button class="lb-close" id="lbClose" type="button" title="Close (Esc)">✕</button>
+    <button class="lb-btn lb-prev" id="lbPrev" type="button" title="Previous">‹</button>
+    <div class="lb-stage" id="lbStage"></div>
+    <button class="lb-btn lb-next" id="lbNext" type="button" title="Next">›</button>
+    <div class="lb-meta" id="lbMeta"></div>
+  </div>
+  <script>
+  (() => {{
+    const isRtl = {'true' if is_rtl else 'false'};
+    const figs = [...document.querySelectorAll('.board-fig')];
+    const backdrop = document.getElementById('lbBackdrop');
+    const stage = document.getElementById('lbStage');
+    const meta = document.getElementById('lbMeta');
+    const w = {width};
+    const h = {height};
+    let cur = -1;
+
+    function fitScale() {{
+      const maxW = Math.max(260, window.innerWidth - 190);
+      const maxH = Math.max(300, window.innerHeight - 130);
+      return Math.min(1, maxW / w, maxH / h);
+    }}
+
+    function show(idx) {{
+      if (!figs.length) return;
+      cur = (idx + figs.length) % figs.length;
+      const fig = figs[cur];
+      const slideEl = fig.querySelector('.slide, .cover-option-slide');
+      if (!slideEl) return;
+      const sc = fitScale();
+      stage.style.width = Math.round(w * sc) + 'px';
+      stage.style.height = Math.round(h * sc) + 'px';
+      stage.innerHTML = '';
+      const clone = slideEl.cloneNode(true);
+      clone.style.transform = `scale(${{sc}})`;
+      stage.appendChild(clone);
+      const capText = fig.querySelector('.cap-title')?.textContent || `Slide ${{cur + 1}}`;
+      const modelText = fig.querySelector('.cap-model')?.textContent || '';
+      meta.innerHTML = '';
+      const countEl = document.createElement('span');
+      countEl.textContent = `${{cur + 1}} / ${{figs.length}}`;
+      const sepEl = document.createElement('span');
+      sepEl.textContent = '·';
+      const titleEl = document.createElement('span');
+      titleEl.dir = isRtl ? 'rtl' : 'ltr';
+      titleEl.textContent = capText;
+      meta.append(countEl, sepEl, titleEl);
+      if (modelText) {{
+        const mEl = document.createElement('span');
+        mEl.className = 'cap-model';
+        mEl.dir = 'ltr';
+        mEl.textContent = modelText;
+        meta.append(mEl);
+      }}
+      backdrop.classList.add('is-open');
+    }}
+
+    function close() {{
+      backdrop.classList.remove('is-open');
+      stage.innerHTML = '';
+      cur = -1;
+    }}
+
+    figs.forEach((fig, i) => {{
+      const cell = fig.querySelector('.cell');
+      if (!cell) return;
+      cell.addEventListener('click', () => show(i));
+      cell.addEventListener('keydown', (e) => {{ if (e.key === 'Enter' || e.key === ' ') {{ e.preventDefault(); show(i); }} }});
+    }});
+
+    document.getElementById('lbClose').addEventListener('click', close);
+    document.getElementById('lbPrev').addEventListener('click', () => show(cur + (isRtl ? 1 : -1)));
+    document.getElementById('lbNext').addEventListener('click', () => show(cur + (isRtl ? -1 : 1)));
+    backdrop.addEventListener('click', (e) => {{ if (e.target === backdrop) close(); }});
+    window.addEventListener('resize', () => {{ if (cur >= 0) show(cur); }});
+    window.addEventListener('keydown', (e) => {{
+      if (cur < 0) return;
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowLeft') show(cur + (isRtl ? 1 : -1));
+      else if (e.key === 'ArrowRight') show(cur + (isRtl ? -1 : 1));
+    }});
+  }})();
+  </script>
 </body>
 </html>
 """
@@ -1446,6 +1816,21 @@ JS_SLIDE_QA = r"""
     }
 
     const overflowY = slide.scrollHeight > slide.clientHeight + 4;
+    const fontFamilies = new Set();
+    const longParagraphs = [];
+    for (const pel of slide.querySelectorAll('h1, h2, p, .slide-body, .slide-takeaway, .reality-body, .ba-content, .chk-text, .quote-text')) {
+      const txt = (pel.innerText || '').replace(/\s+/g, ' ').trim();
+      if (!txt) continue;
+      const pcs = window.getComputedStyle(pel);
+      const primaryFont = (pcs.fontFamily || '').split(',')[0].replace(/['"]/g, '').trim();
+      if (primaryFont) fontFamilies.add(primaryFont);
+      const lh = parseFloat(pcs.lineHeight) || (parseFloat(pcs.fontSize) * 1.35);
+      const rect = pel.getBoundingClientRect();
+      const approxLines = Math.round((rect.height / scaleY) / lh);
+      if (pel.tagName.toLowerCase() === 'p' && approxLines > 3) {
+        longParagraphs.push({ text: txt.slice(0, 48), lines: approxLines });
+      }
+    }
     return {
       index: idx + 1,
       name,
@@ -1453,6 +1838,8 @@ JS_SLIDE_QA = r"""
       height: slide.offsetHeight,
       wordCount,
       overflowY,
+      fontFamilies: [...fontFamilies],
+      longParagraphs,
       marginViolations,
       overlapViolations,
       contrastSamples,
@@ -1570,6 +1957,20 @@ def render_deck(
                 loc.screenshot(path=str(out_png), type="png")
                 png_paths.append(out_png)
 
+            cover_opt_pngs: list[Path] = []
+            cov_locators = page.locator(".cover-option-slide")
+            cov_count = cov_locators.count()
+            if cov_count > 0:
+                cov_dir = out_dir / "_cover_options"
+                cov_dir.mkdir(parents=True, exist_ok=True)
+                for ci in range(cov_count):
+                    cloc = cov_locators.nth(ci)
+                    c_name = cloc.get_attribute("data-name") or f"cover-opt-{ci + 1}"
+                    cname = f"{ci + 1:02d}-{slugify_slide_name(c_name, 'cover-opt')}.png"
+                    out_cpng = cov_dir / cname
+                    cloc.screenshot(path=str(out_cpng), type="png")
+                    cover_opt_pngs.append(out_cpng)
+
             pdf_path = out_dir / (pdf_filename if pdf_filename.endswith(".pdf") else f"{pdf_filename}.pdf")
             page.emulate_media(media="print")
             page.pdf(
@@ -1592,8 +1993,11 @@ def render_deck(
     total_overflow_fails = 0
     total_overlap_fails = 0
     word_warnings: list[int] = []
+    paragraph_warnings: list[dict[str, Any]] = []
+    deck_fonts: set[str] = set()
 
     for sl in raw_qa:
+        deck_fonts.update(sl.get("fontFamilies", []))
         c_fails = []
         for sample in sl["contrastSamples"]:
             cr = contrast_ratio(tuple(sample["fg"]), tuple(sample["bg"]))
@@ -1615,6 +2019,8 @@ def render_deck(
             total_overflow_fails += 1
         if sl["wordCount"] > 45:
             word_warnings.append(sl["index"])
+        for lp in sl.get("longParagraphs", []):
+            paragraph_warnings.append({"slide": sl["index"], **lp})
 
         qa_slides.append(
             {
@@ -1622,6 +2028,8 @@ def render_deck(
                 "name": sl["name"],
                 "size": f"{sl['width']}x{sl['height']}",
                 "wordCount": sl["wordCount"],
+                "fontFamilies": sl.get("fontFamilies", []),
+                "longParagraphs": sl.get("longParagraphs", []),
                 "overflowY": sl["overflowY"],
                 "marginViolations": sl["marginViolations"],
                 "overlapViolations": sl["overlapViolations"],
@@ -1634,6 +2042,12 @@ def render_deck(
                 ),
             }
         )
+
+    deck_font_warning = (
+        f"More than 2 text font families detected: {sorted(deck_fonts)}"
+        if len(deck_fonts) > 2
+        else None
+    )
 
     contact_sheet = build_contact_sheet(png_paths, out_dir / "contact-sheet.jpg")
     x_pack_dir = export_x_pack(png_paths, out_dir, spec) if do_x_pack else None
@@ -1649,15 +2063,20 @@ def render_deck(
 
     qa_report = {
         "slides_count": len(png_paths),
+        "cover_options_count": len(cover_opt_pngs),
         "pdf_pages": pdf_pages,
         "dimensions": f"{width}x{height}",
+        "deck_fonts": sorted(deck_fonts),
+        "deck_font_warning": deck_font_warning,
         "total_contrast_fails": total_contrast_fails,
         "total_margin_fails": total_margin_fails,
         "total_overflow_fails": total_overflow_fails,
         "total_overlap_fails": total_overlap_fails,
         "word_count_warnings": word_warnings,
+        "paragraph_warnings": paragraph_warnings,
         "all_pass": all_pass,
         "pngs": [str(p) for p in png_paths],
+        "cover_options_pngs": [str(p) for p in cover_opt_pngs],
         "linkedin_pdf": str(pdf_path),
         "preview_board": str(preview_html),
         "contact_sheet": str(contact_sheet),
@@ -1754,8 +2173,11 @@ def main() -> None:
 
     print(f"CAROUSEL RENDER COMPLETE -> {out_dir}")
     print(f"  Slides PNGs   : {report['slides_count']} ({report['dimensions']})")
+    if report.get("cover_options_count"):
+        print(f"  Cover Options : {report['cover_options_count']} (_cover_options/)")
     print(f"  LinkedIn PDF  : {report['linkedin_pdf']} (pages={report['pdf_pages']})")
     print(f"  Contact Sheet : {report['contact_sheet']}")
+    print(f"  Deck Fonts    : {', '.join(report.get('deck_fonts', []))}")
     if report["x_pack"]:
         print(f"  X Pack        : {report['x_pack']}")
     print(

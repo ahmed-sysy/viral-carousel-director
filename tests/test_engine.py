@@ -74,6 +74,68 @@ class CarouselEngineTests(unittest.TestCase):
         self.assertNotIn("bidi-ltr", ltr_out)
         self.assertIn("&lt;tag&gt;", ltr_out)
 
+    def test_v12_bidi_commands_multipliers_and_filenames(self) -> None:
+        rtl_out = format_bidi_text("نسبة 3.5x–6.2x وأمر /yt-viral وملف channel-context.md بصيغة .srt ورابط github.com/ahmed-sysy", is_rtl=True)
+        self.assertIn('<span dir="ltr" class="bidi-ltr">3.5x–6.2x</span>', rtl_out)
+        self.assertIn('<span dir="ltr" class="bidi-ltr">/yt-viral</span>', rtl_out)
+        self.assertIn('<span dir="ltr" class="bidi-ltr">channel-context.md</span>', rtl_out)
+        self.assertIn('<span dir="ltr" class="bidi-ltr">.srt</span>', rtl_out)
+        self.assertIn('<span dir="ltr" class="bidi-ltr">github.com/ahmed-sysy</span>', rtl_out)
+        # Ensure plain version token still isolates cleanly
+        self.assertIn('<span dir="ltr" class="bidi-ltr">v1.2</span>', format_bidi_text("إصدار v1.2", is_rtl=True))
+
+    def test_v12_textures_scrims_cover_options_and_lightbox(self) -> None:
+        spec = {
+            "title": "v1.2 Craft Test",
+            "theme": "obsidian-editorial",
+            "ratio": "4:5",
+            "target_feeling": "calm editorial studio",
+            "texture": "film_grain",
+            "slides": [
+                {
+                    "type": "hero_hook",
+                    "headline": "Hero Hook",
+                    "image": "examples/assets/en-01-hero-3d.jpg",
+                    "image_mode": "top_third_flat",
+                    "overlay_scrim": "top",
+                    "model_used": "gemini-nano-banana-3",
+                },
+                {
+                    "type": "cta_close",
+                    "headline": "Close",
+                    "texture": "paper",
+                    "cta": "Star",
+                },
+            ],
+            "cover_options": [
+                {
+                    "name": "alt-cover-b",
+                    "option_label": "Option B",
+                    "type": "hero_hook",
+                    "texture": "grid",
+                    "headline": "Alternative Hook",
+                    "model_used": "nano-banana-pro",
+                }
+            ],
+        }
+        self.assertEqual(validate_spec(spec, self.themes), [])
+        html_doc, _, _ = build_deck_html(spec, self.themes, REPO_DIR)
+        self.assertIn("tex-film_grain", html_doc)
+        self.assertIn("tex-paper", html_doc)
+        self.assertIn("tex-grid", html_doc)
+        self.assertIn("scrim-top", html_doc)
+        self.assertIn("has-top-flat", html_doc)
+        self.assertIn("cover-options-section", html_doc)
+        self.assertIn("cover-option-slide", html_doc)
+        self.assertIn('id="lbBackdrop"', html_doc)
+        self.assertIn("gemini-nano-banana-3", html_doc)
+        self.assertIn("calm editorial studio", html_doc)
+
+        bad_spec = dict(spec)
+        bad_spec["texture"] = "invalid_texture"
+        errs = validate_spec(bad_spec, self.themes)
+        self.assertTrue(any("texture" in e for e in errs))
+
     def test_builtin_icons_and_visual_modes(self) -> None:
         self.assertGreaterEqual(len(ICONS), 16)
         for icon_name in ("rocket", "shield", "cpu", "layers", "sparkles", "alert", "chart", "wand", "pdf", "ruler", "layout"):

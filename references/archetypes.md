@@ -43,7 +43,20 @@
 
 ---
 
-## 4. Carousel JSON Schema
+## 4. Optional v1.2 Craft Fields
+- **Deck-level:**
+  - `"target_feeling"`: Emotional goal shown in `preview_board.html` header (e.g., `"premium editorial calm"`).
+  - `"texture"`: Default surface texture for slides — `"auto"`, `"none"`, `"soft_dots"`, `"grid"`, `"fine_lines"`, `"film_grain"`, or `"paper"` (pure inline SVG noise, zero external files).
+  - `"cover_options"`: Array of up to 3 alternative Slide 1 objects exported to `_cover_options/` and displayed in the Lightbox Mix & Match Lab (strictly excluded from LinkedIn PDF).
+- **Slide-level:**
+  - `"texture"`: Override deck surface texture for this slide.
+  - `"overlay_scrim"`: Feathered readability gradient over `full_bleed` / `top_third_flat` images — `"none"`, `"top"`, `"bottom"`, `"both"`, or `"radial"`.
+  - `"bg_offset_y"`: Vertical nudge in pixels for `top_third_flat` illustrations (safely clipped inside `.bg-visual-layer`).
+  - `"model_used"`: Preview-only label rendered under the card in `preview_board.html` (never inside exported PNG/PDF).
+
+---
+
+## 5. Carousel JSON Schema
 
 ```json
 {
@@ -52,6 +65,8 @@
   "ratio": "4:5",
   "dir": "ltr",
   "lang": "en",
+  "target_feeling": "sharp, calm engineering authority",
+  "texture": "film_grain",
   "handle": "@yourhandle",
   "website": "github.com/yourhandle",
   "pdf_filename": "my-carousel-linkedin.pdf",
@@ -67,7 +82,18 @@
       "headline": "Mistakes Killing Your AI Workflows",
       "subhead": "And the deterministic architecture fixes.",
       "image": "assets/hero-3d.jpg",
-      "image_frame": false
+      "image_mode": "top_third_flat",
+      "image_frame": false,
+      "model_used": "gemini-nano-banana-3"
+    }
+  ],
+  "cover_options": [
+    {
+      "name": "cover-b-alt",
+      "option_label": "Option B — Editorial Alt",
+      "type": "hero_hook",
+      "texture": "paper",
+      "headline": "Why Most AI Workflows Break"
     }
   ]
 }

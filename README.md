@@ -5,7 +5,7 @@
 [![CI](https://github.com/ahmed-sysy/viral-carousel-director/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmed-sysy/viral-carousel-director/actions/workflows/ci.yml)
 [![Works With](https://img.shields.io/badge/Works%20With-ChatGPT%20%7C%20Claude%20%7C%20Gemini%20%7C%20Codex%20%7C%20Cursor-111827.svg)](#two-ways-to-run)
 
-**Turn any topic, repository, or article into brand-personalized Instagram (`4:5` / `1:1`), LinkedIn Native Document PDF, and X carousels — combining Brand Identity Onboarding (`--brand`), 3D editorial visuals, 17 built-in SVG icons & charts, native English LTR & Arabic RTL typography, and strict mathematical WCAG 2.2 AA QA.**
+**Turn any topic, repository, or article into brand-personalized Instagram (`4:5` / `1:1`), LinkedIn Native Document PDF, and X carousels — combining Brand Identity Onboarding (`--brand`), 3-Option Cover Mix & Match Lab, interactive Lightbox preview, tactile surface textures (`film_grain`, `paper`, `grid`), 17 built-in SVG icons, native English LTR & Arabic RTL typography, and strict mathematical WCAG 2.2 AA QA.**
 
 Zero Remotion bloat. Zero `html2canvas` ligature bugs. Works **both** in **No-Code Web Chat** (ChatGPT / Claude / Gemini) and in **Coding Agents / CLI** (Claude Code / OpenAI Codex / Antigravity / Cursor).
 
@@ -72,6 +72,15 @@ CAROUSEL RENDER COMPLETE -> out/demo-en
   X Pack        : out/demo-en/x-pack
   QA Verdict    : PASS (contrast=0, margins=0, overflow=0, overlap=0)
 ```
+
+---
+
+## What's New in `v1.2.0`
+- **Interactive Fullscreen Lightbox (`preview_board.html`):** Click any slide to inspect fullscreen with RTL-aware arrow keys (`←` / `→` / `Esc`) and preview-only `model_used` badges.
+- **3-Option Slide 1 Cover Lab (`cover_options`):** Generate alternative covers into `_cover_options/` for Mix & Match selection without polluting the LinkedIn PDF.
+- **Tactile Surface Textures & Scrims:** Inline SVG/CSS `film_grain`, `paper`, `soft_dots`, `grid`, `fine_lines` + feathered `overlay_scrim` (`top` / `bottom` / `both` / `radial`).
+- **Goal-Oriented Briefing & Swipe File (`--goal` / `--inspo`):** Steer `scripts/generate_visuals.py` with emotional goals and directional inspiration without copying (`references/swipe-file/README.md`).
+- **Hardened RTL BiDi & QA Warnings:** Properly isolates `/commands`, `3.5x–6.2x` multipliers, `file.md`, and `.srt` tokens in RTL decks, plus non-blocking `deck_fonts` & `> 3 line` paragraph checks.
 
 ---
 
